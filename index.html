@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rbue5EVrDJah5+HZNCEpysjjGjnWMQczHGIzRjqT3jo=' 'sha256-dtkOSMEkQ4urNQ3v0LMIqV26EnO71Lh+cLNXrjEljuM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://rdoiegxlnuloyluzaiov.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
 <meta name="description" content="An A-level revision tracker for topics, confidence, exams and study time.">
 <meta name="theme-color" id="theme-color" content="#f2f5fa">
 <title>Revision Tracker</title>
@@ -1607,7 +1609,7 @@ dialog::backdrop {
       </div>
       <div class="field" id="account-password-field">
         <label for="account-password">Password</label>
-        <input id="account-password" name="password" type="password" maxlength="128" autocomplete="current-password" aria-describedby="account-password-hint account-error">
+        <input id="account-password" name="password" type="password" maxlength="72" autocomplete="current-password" aria-describedby="account-password-hint account-error">
         <span class="hint" id="account-password-hint"></span>
       </div>
       <p class="field error" id="account-error" role="alert"></p>
@@ -1683,8 +1685,8 @@ dialog::backdrop {
     <form id="reset-form" novalidate>
       <div class="field">
         <label for="reset-password">New password</label>
-        <input id="reset-password" name="password" type="password" maxlength="128" autocomplete="new-password" aria-describedby="reset-hint reset-error">
-        <span class="hint" id="reset-hint">At least 8 characters.</span>
+        <input id="reset-password" name="password" type="password" maxlength="72" autocomplete="new-password" aria-describedby="reset-hint reset-error">
+        <span class="hint" id="reset-hint">At least 12 characters with uppercase and lowercase letters, a number and a symbol.</span>
       </div>
       <p class="field error" id="reset-error" role="alert"></p>
       <div class="form-actions">
@@ -1895,6 +1897,22 @@ dialog::backdrop {
   };
   const DEFAULT_REVIEW = { enabled: false, gaps: [1, 3, 7], minutes: 20, anchor: null };
   const LOG_MODES = ['study', 'review', 'past-paper', 'class', 'other'];
+  const LIMITS = {
+    subjects: 50,
+    events: 1000,
+    topics: 1000,
+    logs: 5000,
+    attempts: 2000,
+    reviews: 5000,
+    planSessions: 3000,
+    overrides: 120,
+    profiles: 8,
+    warnings: 100
+  };
+
+  function list(value, max) {
+    return (Array.isArray(value) ? value : []).slice(0, max);
+  }
 
   function emptyDays() {
     return Array.from({ length: 7 }, () => []);
@@ -1998,7 +2016,7 @@ dialog::backdrop {
     }
     if (!rawProfiles.length) rawProfiles = [{ id: 'default', name: 'Term time', days: emptyDays() }];
     const seen = new Set();
-    const profiles = rawProfiles.slice(0, 8).map((profile, index) => {
+    const profiles = list(rawProfiles, LIMITS.profiles).map((profile, index) => {
       const p = profile && typeof profile === 'object' ? profile : {};
       let id = cleanText(p.id, 60) || U.uid('profile');
       if (seen.has(id)) id = U.uid('profile');
@@ -2020,7 +2038,7 @@ dialog::backdrop {
         note: cleanText(item.note, 120),
         windows: normaliseDays([rawWindows])[0]
       };
-    }).filter(Boolean).slice(0, 120) : [];
+    }).filter(Boolean).slice(0, LIMITS.overrides) : [];
     return { activeProfileId: active, profiles, overrides };
   }
 
@@ -2051,7 +2069,7 @@ dialog::backdrop {
   function normaliseSubjects(value, now) {
     const stamp = nowIso(now);
     const seen = new Set();
-    return (Array.isArray(value) ? value : []).map((item, index) => {
+    return list(value, LIMITS.subjects).map((item, index) => {
       if (!item || typeof item !== 'object') return null;
       const name = cleanText(item.name, 40);
       if (!name) return null;
@@ -2073,7 +2091,7 @@ dialog::backdrop {
     const stamp = nowIso(now);
     const seen = new Set();
     const types = RT.EVENT_TYPES.map(x => x.value);
-    return (Array.isArray(value) ? value : []).map(item => {
+    return list(value, LIMITS.events).map(item => {
       if (!item || typeof item !== 'object' || !U.isDateKey(item.date)) return null;
       let id = cleanText(item.id, 60) || U.uid('evt');
       if (seen.has(id)) id = U.uid('evt');
@@ -2099,7 +2117,7 @@ dialog::backdrop {
   function normaliseTopics(value, subjectIds, now) {
     const stamp = nowIso(now);
     const seen = new Set();
-    return (Array.isArray(value) ? value : []).map(item => {
+    return list(value, LIMITS.topics).map(item => {
       if (!item || typeof item !== 'object') return null;
       const name = cleanText(item.name, 100);
       if (!name) return null;
@@ -2120,7 +2138,12 @@ dialog::backdrop {
         archived: !!item.archived,
         createdAt: cleanText(item.createdAt, 40) || stamp,
         updatedAt: cleanText(item.updatedAt, 40) || stamp,
-        legacy: item.legacy && typeof item.legacy === 'object' ? U.clone(item.legacy) : null
+        legacy: item.legacy && typeof item.legacy === 'object' ? {
+          status: cleanText(item.legacy.status, 20) || 'todo',
+          coveredMinutes: Math.max(0, Math.round(numberOr(item.legacy.coveredMinutes, 0))),
+          doneOn: U.isDateKey(item.legacy.doneOn) ? item.legacy.doneOn : null,
+          doneUnk: !!item.legacy.doneUnk
+        } : null
       };
     }).filter(Boolean);
   }
@@ -2128,7 +2151,7 @@ dialog::backdrop {
   function normaliseLogs(value, topicIds, now) {
     const stamp = nowIso(now);
     const seen = new Set();
-    return (Array.isArray(value) ? value : []).map(item => {
+    return list(value, LIMITS.logs).map(item => {
       if (!item || typeof item !== 'object') return null;
       const topicId = cleanText(item.topicId, 60);
       if (!topicIds.has(topicId)) return null;
@@ -2155,7 +2178,7 @@ dialog::backdrop {
   function normaliseAttempts(value, subjectIds, now) {
     const stamp = nowIso(now);
     const seen = new Set();
-    return (Array.isArray(value) ? value : []).map(item => {
+    return list(value, LIMITS.attempts).map(item => {
       if (!item || typeof item !== 'object' || !U.isDateKey(item.date)) return null;
       let id = cleanText(item.id, 60) || U.uid('att');
       if (seen.has(id)) id = U.uid('att');
@@ -2181,7 +2204,7 @@ dialog::backdrop {
   function normaliseReviews(value, topicIds, now) {
     const stamp = nowIso(now);
     const seen = new Set();
-    return (Array.isArray(value) ? value : []).map(item => {
+    return list(value, LIMITS.reviews).map(item => {
       if (!item || typeof item !== 'object') return null;
       const topicId = cleanText(item.topicId, 60);
       if (!topicIds.has(topicId) || !U.isDateKey(item.due)) return null;
@@ -2262,7 +2285,7 @@ dialog::backdrop {
 
   function normalisePlan(value, topicIds, now) {
     if (!value || typeof value !== 'object') return null;
-    const sessions = Array.isArray(value.sessions) ? value.sessions : [];
+    const sessions = list(value.sessions, LIMITS.planSessions);
     const rangeStart = U.isDateKey(value.rangeStart) ? value.rangeStart : null;
     const rangeEnd = U.isDateKey(value.rangeEnd) ? value.rangeEnd : null;
     const span = rangeStart && rangeEnd ? U.daysBetween(rangeStart, rangeEnd) + 1 : null;
@@ -2275,7 +2298,7 @@ dialog::backdrop {
       signature: cleanText(value.signature, 80) || null,
       feasibility: normaliseFeasibility(value.feasibility),
       sessions: [],
-      warnings: Array.isArray(value.warnings) ? value.warnings.map(w => cleanText(w && typeof w === 'object' ? (w.message || w.text) : w, 300)).filter(Boolean) : []
+      warnings: list(value.warnings, LIMITS.warnings).map(w => cleanText(w && typeof w === 'object' ? (w.message || w.text) : w, 300)).filter(Boolean)
     };
     const seen = new Set();
     sessions.forEach(item => {
@@ -2517,6 +2540,7 @@ dialog::backdrop {
     DEFAULT_STUDY,
     DEFAULT_REVIEW,
     LOG_MODES,
+    LIMITS,
     createState,
     normalise,
     migrate,
@@ -3165,6 +3189,7 @@ dialog::backdrop {
   'use strict';
 
   const U = RT.util;
+  const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
   function storage() {
     try {
@@ -3308,8 +3333,23 @@ dialog::backdrop {
 
   function readFile(file) {
     return new Promise((resolve, reject) => {
+      if (!file) {
+        reject(new Error('Choose a backup file to import.'));
+        return;
+      }
+      if (Number(file.size) > MAX_IMPORT_BYTES) {
+        reject(new Error('That backup file is too large. The maximum size is 2 MB.'));
+        return;
+      }
       const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        if (text.length > MAX_IMPORT_BYTES) {
+          reject(new Error('That backup file is too large. The maximum size is 2 MB.'));
+          return;
+        }
+        resolve(text);
+      };
       reader.onerror = () => reject(new Error('The file could not be read.'));
       reader.readAsText(file);
     });
@@ -3335,6 +3375,7 @@ dialog::backdrop {
     exportPayload,
     download,
     readFile,
+    MAX_IMPORT_BYTES,
     clearAll,
     read,
     write,
@@ -3354,6 +3395,10 @@ dialog::backdrop {
   const TABLE = 'revision_state';
   const REFRESH_MARGIN_MS = 60000;
   const MERGE_COLLECTIONS = ['subjects', 'topics', 'events', 'reviews'];
+  const PASSWORD_MIN_LENGTH = 12;
+  const PASSWORD_MAX_LENGTH = 72;
+  const PASSWORD_SYMBOLS = '!@#$%^&*()_+-=[]{};\'\\:"|<>?,./`~';
+  const PASSWORD_POLICY_TEXT = 'At least 12 characters with uppercase and lowercase letters, a number and a symbol.';
 
   let opts = {};
   let session = null;
@@ -3400,6 +3445,25 @@ dialog::backdrop {
 
   function normaliseState(raw) {
     return RT.model && typeof RT.model.normalise === 'function' ? RT.model.normalise(raw || {}) : raw;
+  }
+
+  function validatePassword(password) {
+    const value = String(password == null ? '' : password);
+    if (Array.from(value).length < PASSWORD_MIN_LENGTH) return 'Use at least ' + PASSWORD_MIN_LENGTH + ' characters for your password.';
+    const byteLength = typeof TextEncoder === 'function' ? new TextEncoder().encode(value).length : value.length;
+    if (byteLength > PASSWORD_MAX_LENGTH) return 'Keep your password to ' + PASSWORD_MAX_LENGTH + ' characters or fewer.';
+    if (!/[a-z]/.test(value) || !/[A-Z]/.test(value) || !/[0-9]/.test(value)) {
+      return 'Include uppercase and lowercase letters and a number in your password.';
+    }
+    let hasSymbol = false;
+    for (let i = 0; i < value.length; i += 1) {
+      if (PASSWORD_SYMBOLS.indexOf(value.charAt(i)) !== -1) {
+        hasSymbol = true;
+        break;
+      }
+    }
+    if (!hasSymbol) return 'Include at least one symbol, such as ! or #, in your password.';
+    return '';
   }
 
   function emit() {
@@ -3527,7 +3591,7 @@ dialog::backdrop {
     if (lower.includes('invalid_credentials') || lower.includes('invalid login')) return 'That email and password do not match an account.';
     if (lower.includes('email_not_confirmed') || lower.includes('not confirmed')) return 'Confirm your email first. Check your inbox for the confirmation link.';
     if (lower.includes('user_already_exists') || lower.includes('already registered') || lower.includes('already been registered')) return 'An account with that email already exists. Sign in instead, or reset your password.';
-    if (lower.includes('weak_password') || lower.includes('password should be') || lower.includes('password is too short')) return 'Choose a stronger password (at least 8 characters).';
+    if (lower.includes('weak_password') || lower.includes('password should be') || lower.includes('password is too short')) return 'Choose a stronger password: at least 12 characters with uppercase and lowercase letters, a number and a symbol.';
     if (lower.includes('over_email_send_rate_limit') || lower.includes('rate limit') || status === 429) return 'Too many attempts for now. Wait a few minutes and try again.';
     if (lower.includes('signup_disabled') || lower.includes('signups not allowed')) return 'New sign-ups are disabled for this project.';
     if (lower.includes('invalid_email') || lower.includes('unable to validate email')) return 'Enter a valid email address.';
@@ -3733,9 +3797,21 @@ dialog::backdrop {
     return !!parseAuthHash(typeof location !== 'undefined' ? location.hash : '');
   }
 
+  // Remove tokens from the visible URL and current history entry before any network work.
+  function clearAuthHash() {
+    try {
+      if (window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search + '#settings');
+        return;
+      }
+    } catch (error) {}
+    try { window.location.hash = 'settings'; } catch (error) {}
+  }
+
   async function consumeAuthCallback() {
     const info = parseAuthHash(typeof location !== 'undefined' ? location.hash : '');
     if (!info) return null;
+    clearAuthHash();
     if (info.error) return { error: info.error, errorCode: info.errorCode || '' };
     try {
       const { data } = await apiFetch('/auth/v1/user', { token: info.accessToken });
@@ -3966,8 +4042,17 @@ dialog::backdrop {
   // Conflicting records with the same id follow options.conflict: 'cloud' (default), 'local' or 'newer'.
   function mergeStates(localRaw, cloudRaw, options) {
     const mergeOpts = { conflict: options && ['cloud', 'local', 'newer'].includes(options.conflict) ? options.conflict : 'cloud' };
-    const local = localRaw || {};
-    const cloud = cloudRaw || {};
+    const limits = (RT.model && RT.model.LIMITS) || { subjects: 50, topics: 1000, events: 1000, logs: 5000, attempts: 2000, reviews: 5000 };
+    const bounded = (raw) => {
+      const src = raw && typeof raw === 'object' ? raw : {};
+      const out = Object.assign({}, src);
+      ['subjects', 'topics', 'events', 'logs', 'attempts', 'reviews'].forEach(key => {
+        if (Array.isArray(src[key])) out[key] = src[key].slice(0, limits[key]);
+      });
+      return out;
+    };
+    const local = bounded(localRaw);
+    const cloud = bounded(cloudRaw);
     const result = {};
     result.settings = mergeSettings(local.settings, cloud.settings, mergeOpts);
     const conflicts = [];
@@ -3997,17 +4082,21 @@ dialog::backdrop {
 
   // ---- Cloud row operations ----
 
+  function parseRemoteRow(row) {
+    if (!row || typeof row !== 'object') return null;
+    const revision = Number(row.revision);
+    return {
+      data: safeParse(row.data),
+      revision: Number.isSafeInteger(revision) && revision > 0 ? revision : 1,
+      updatedAt: typeof row.updated_at === 'string' ? row.updated_at : null
+    };
+  }
+
   async function fetchRemoteWith(active) {
     const { data } = await apiFetch('/rest/v1/' + TABLE + '?user_id=eq.' + encodeURIComponent(active.user.id) + '&select=data,revision,updated_at', {
       token: active.accessToken
     });
-    const row = Array.isArray(data) ? data[0] : null;
-    if (!row) return null;
-    return {
-      data: safeParse(row.data),
-      revision: Number(row.revision) || 1,
-      updatedAt: row.updated_at || null
-    };
+    return Array.isArray(data) ? parseRemoteRow(data[0]) : null;
   }
 
   async function fetchRemote() {
@@ -4028,9 +4117,9 @@ dialog::backdrop {
       headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
       body: payload
     });
-    const row = Array.isArray(data) ? data[0] : null;
+    const row = Array.isArray(data) ? parseRemoteRow(data[0]) : null;
     if (!row) return { conflict: true };
-    return { conflict: false, data: safeParse(row.data), revision: Number(row.revision) || 1, updatedAt: row.updated_at || null };
+    return { conflict: false, data: row.data, revision: row.revision, updatedAt: row.updatedAt };
   }
 
   async function updateCloudRowWith(active, stateObj, baseRevision) {
@@ -4041,9 +4130,9 @@ dialog::backdrop {
       headers: { Prefer: 'return=representation' },
       body: { data: stateObj, revision: nextRevision, updated_at: new Date().toISOString() }
     });
-    const row = Array.isArray(data) ? data[0] : null;
+    const row = Array.isArray(data) ? parseRemoteRow(data[0]) : null;
     if (!row) return null;
-    return { data: safeParse(row.data), revision: Number(row.revision) || nextRevision, updatedAt: row.updated_at || null };
+    return { data: row.data, revision: row.revision, updatedAt: row.updatedAt };
   }
 
   async function inspectCloud() {
@@ -4427,6 +4516,11 @@ dialog::backdrop {
     SUPABASE_KEY,
     AUTH_KEY,
     TABLE,
+    PASSWORD_MIN_LENGTH,
+    PASSWORD_MAX_LENGTH,
+    PASSWORD_SYMBOLS,
+    PASSWORD_POLICY_TEXT,
+    validatePassword,
     init,
     signUp,
     signIn,
@@ -4453,7 +4547,7 @@ dialog::backdrop {
     getStatus,
     getConflict,
     // Exposed for tests.
-    _pure: { parseAuthHash, mergeStates, mergeAppendOnly, hasMeaningfulData, stateSummary, normaliseUser, authErrorMessage, cloudErrorMessage }
+    _pure: { parseAuthHash, mergeStates, mergeAppendOnly, hasMeaningfulData, stateSummary, normaliseUser, authErrorMessage, cloudErrorMessage, validatePassword, parseRemoteRow }
   };
 })(window.RT = window.RT || {});
 
@@ -5657,7 +5751,7 @@ dialog::backdrop {
       : 'Welcome back. Sign in to load and sync your revision across devices.';
     $('account-submit').textContent = signup ? 'Create account' : 'Sign in';
     $('account-password').setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
-    $('account-password-hint').textContent = signup ? 'At least 8 characters.' : '';
+    $('account-password-hint').textContent = signup ? (RT.account.PASSWORD_POLICY_TEXT || 'At least 12 characters with uppercase and lowercase letters, a number and a symbol.') : '';
     $('account-forgot-link').hidden = signup;
     $('account-error').textContent = '';
     $('account-info').hidden = true;
@@ -5704,7 +5798,10 @@ dialog::backdrop {
     if (signup && name.length > 40) return fail('Keep the display name to 40 characters or fewer.', 'account-name');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return fail('Enter a valid email address.', 'account-email');
     if (!password) return fail('Enter your password.', 'account-password');
-    if (signup && password.length < 8) return fail('Use at least 8 characters for your password.', 'account-password');
+    if (signup) {
+      const passwordError = RT.account.validatePassword(password);
+      if (passwordError) return fail(passwordError, 'account-password');
+    }
     const submit = $('account-submit');
     submit.disabled = true;
     submit.textContent = signup ? 'Creating account…' : 'Signing in…';
@@ -5769,8 +5866,9 @@ dialog::backdrop {
     const password = passwordEl.value;
     errorEl.textContent = '';
     passwordEl.removeAttribute('aria-invalid');
-    if (password.length < 8) {
-      errorEl.textContent = 'Use at least 8 characters for your new password.';
+    const passwordError = RT.account.validatePassword(password);
+    if (passwordError) {
+      errorEl.textContent = passwordError;
       passwordEl.setAttribute('aria-invalid', 'true');
       passwordEl.focus();
       return;
