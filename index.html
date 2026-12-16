@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rbue5EVrDJah5+HZNCEpysjjGjnWMQczHGIzRjqT3jo=' 'sha256-dtkOSMEkQ4urNQ3v0LMIqV26EnO71Lh+cLNXrjEljuM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://rdoiegxlnuloyluzaiov.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rbue5EVrDJah5+HZNCEpysjjGjnWMQczHGIzRjqT3jo=' 'sha256-AH7ic6uShmCmcKGMzzA0UkF0LxKwCBrFwV++BOvuRaM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://rdoiegxlnuloyluzaiov.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="An A-level revision tracker for topics, confidence, exams and study time.">
 <meta name="theme-color" id="theme-color" content="#f2f5fa">
@@ -896,6 +896,84 @@ dialog::backdrop {
 .welcome-fact strong { display: block; overflow-wrap: anywhere; font-family: var(--font-display); font-size: 1.1rem; letter-spacing: -.02em; line-height: 1.2; }
 .welcome-fact span { display: block; margin-top: 3px; color: var(--muted); font-size: .73rem; line-height: 1.35; }
 
+/* ---- Welcome intro ---- */
+html.intro-active { overflow: hidden; }
+.intro-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(900px 640px at 80% 12%, var(--glow-1), transparent 62%),
+    radial-gradient(760px 560px at 12% 92%, var(--glow-2), transparent 68%),
+    var(--paper);
+  color: var(--ink);
+  box-shadow: none;
+  animation: none;
+  opacity: 1;
+  transition: opacity .55s var(--ease);
+}
+.intro-dialog[open] { display: grid; place-items: center; }
+.intro-dialog::backdrop { background: var(--paper); backdrop-filter: none; animation: none; }
+.intro-dialog.is-leaving { opacity: 0; pointer-events: none; }
+.intro-orb { position: absolute; border-radius: 50%; pointer-events: none; }
+.intro-orb-a { top: -18%; right: -10%; width: min(72vw, 640px); aspect-ratio: 1; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 30%, transparent), transparent 68%); }
+.intro-orb-b { bottom: -22%; left: -12%; width: min(64vw, 560px); aspect-ratio: 1; background: radial-gradient(circle, color-mix(in srgb, var(--accent-2) 24%, transparent), transparent 68%); }
+.intro-skip {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 2;
+  border-color: var(--line);
+  background: var(--surface-glass);
+  color: var(--ink-soft);
+  backdrop-filter: blur(10px);
+}
+.intro-skip:hover { color: var(--ink); background: var(--surface-2); }
+.intro-stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(860px, 92vw);
+  padding: 28px 0;
+  text-align: center;
+  transition: opacity .45s var(--ease), transform .55s var(--ease-out);
+}
+.intro-mark {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  background: linear-gradient(145deg, var(--accent), var(--accent-strong));
+  color: var(--accent-contrast);
+  font-family: var(--font-display);
+  font-size: 33px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 18px 44px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.intro-mark, .intro-kicker, .intro-title, .intro-sub { opacity: 0; will-change: transform, opacity; }
+.intro-mark { transform: translateY(14px) scale(.88); transition: opacity .55s var(--ease), transform .7s var(--ease-spring); }
+.intro-kicker { color: var(--accent-strong); font-size: clamp(.76rem, 2vw, .9rem); font-weight: 700; letter-spacing: .17em; text-transform: uppercase; transform: translateY(16px); transition: opacity .5s var(--ease), transform .6s var(--ease-out); }
+.intro-title { margin: 0; max-width: 18ch; font-family: var(--font-display); font-size: clamp(2.15rem, 7vw, 4.7rem); font-weight: 680; letter-spacing: -.045em; line-height: 1.02; overflow-wrap: anywhere; text-wrap: balance; transform: translateY(26px) scale(.985); filter: blur(7px); transition: opacity .55s var(--ease), transform .72s var(--ease-out), filter .55s var(--ease); }
+.intro-sub { max-width: 44ch; margin-top: 4px; color: var(--ink-soft); font-size: clamp(.95rem, 2.2vw, 1.14rem); line-height: 1.5; transform: translateY(14px); transition: opacity .55s var(--ease), transform .65s var(--ease-out); }
+.intro-dialog.show-kicker .intro-mark, .intro-dialog.show-kicker .intro-kicker { opacity: 1; transform: none; }
+.intro-dialog.hide-kicker .intro-kicker { opacity: 0; transform: translateY(-14px); transition-duration: .42s; }
+.intro-dialog.show-title .intro-title { opacity: 1; transform: none; filter: blur(0); }
+.intro-dialog.show-sub .intro-sub { opacity: 1; transform: none; }
+.intro-dialog.is-leaving .intro-stage { opacity: 0; transform: translateY(-14px) scale(1.01); }
+
 @media (max-width: 980px) {
   .shell { grid-template-columns: 210px minmax(0, 1fr); }
   .rail { padding-inline: 14px; }
@@ -991,6 +1069,16 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .intro-orb-a { animation: intro-orb-a 7s ease-in-out infinite alternate; }
+  .intro-orb-b { animation: intro-orb-b 8s ease-in-out infinite alternate; }
+  @keyframes intro-orb-a {
+    from { transform: translate3d(0, 0, 0) scale(.92); }
+    to { transform: translate3d(-4%, 5%, 0) scale(1.08); }
+  }
+  @keyframes intro-orb-b {
+    from { transform: translate3d(0, 0, 0) scale(1.05); }
+    to { transform: translate3d(5%, -4%, 0) scale(.92); }
+  }
   .welcome-dialog[open] .welcome-glow { animation: welcome-glow 5s ease-in-out infinite alternate; }
   @keyframes welcome-glow {
     from { opacity: .7; transform: scale(.9); }
@@ -1009,6 +1097,7 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  .intro-mark, .intro-kicker, .intro-title, .intro-sub { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
 
 @media print {
@@ -1742,6 +1831,18 @@ dialog::backdrop {
       <button class="btn" type="button" data-close="confirm-dialog">Cancel</button>
       <button class="btn primary" type="button" id="confirm-yes">Confirm</button>
     </div>
+  </div>
+</dialog>
+
+<dialog id="intro-dialog" class="intro-dialog" aria-labelledby="intro-title" aria-describedby="intro-sub">
+  <div class="intro-orb intro-orb-a" aria-hidden="true"></div>
+  <div class="intro-orb intro-orb-b" aria-hidden="true"></div>
+  <button class="btn intro-skip" type="button" id="intro-skip">Skip intro</button>
+  <div class="intro-stage" id="intro-stage">
+    <div class="intro-mark" aria-hidden="true">R</div>
+    <p class="intro-kicker" id="intro-kicker" aria-hidden="true"></p>
+    <h2 class="intro-title" id="intro-title"></h2>
+    <p class="intro-sub" id="intro-sub"></p>
   </div>
 </dialog>
 
@@ -4559,6 +4660,7 @@ dialog::backdrop {
   const U = RT.util;
   const M = RT.model;
   const THEME_KEY = 'revtracker.theme';
+  const INTRO_KEY = 'revtracker.intro.v1';
   const THEME_CHOICES = ['light', 'dark', 'system'];
   const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
   const PAGES = {
@@ -4577,6 +4679,8 @@ dialog::backdrop {
   let pendingMerge = null;
   let pendingConflict = null;
   let pendingWelcome = null;
+  let introTimers = [];
+  let introIsOpen = false;
   const ui = {
     page: 'today',
     query: '',
@@ -4659,6 +4763,118 @@ dialog::backdrop {
     }
   }
 
+  function introSeen() {
+    try { return sessionStorage.getItem(INTRO_KEY) === '1'; } catch (error) { return false; }
+  }
+
+  function markIntroSeen() {
+    try { sessionStorage.setItem(INTRO_KEY, '1'); } catch (error) {}
+  }
+
+  function clearIntroTimers() {
+    while (introTimers.length) clearTimeout(introTimers.pop());
+  }
+
+  function introGreeting() {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  function introSubtitle() {
+    const today = U.todayKey();
+    const sessions = state && state.plan && Array.isArray(state.plan.sessions)
+      ? state.plan.sessions.filter(session => session && session.date === today && session.status !== 'skipped')
+      : [];
+    if (sessions.length) {
+      const done = sessions.filter(session => session.status === 'done').length;
+      if (done >= sessions.length) return "Today's " + sessions.length + (sessions.length === 1 ? ' session is' : ' sessions are') + ' logged.';
+      return sessions.length + (sessions.length === 1 ? ' session' : ' sessions') + ' lined up for today.';
+    }
+    const summary = RT.account && typeof RT.account.stateSummary === 'function' ? RT.account.stateSummary(state) : null;
+    if (summary) {
+      if (summary.pendingReviews === 1) return '1 spaced review is due.';
+      if (summary.pendingReviews > 1) return summary.pendingReviews + ' spaced reviews are due.';
+      if (summary.activeTopics > 0) return summary.activeTopics + ' active ' + (summary.activeTopics === 1 ? 'topic' : 'topics') + ' in your tracker.';
+    }
+    return 'Your A-level revision workspace.';
+  }
+
+  function completeIntro() {
+    const dialog = $('intro-dialog');
+    clearIntroTimers();
+    introIsOpen = false;
+    document.documentElement.classList.remove('intro-active');
+    if (dialog) {
+      dialog.classList.remove('show-kicker', 'hide-kicker', 'show-title', 'show-sub', 'is-leaving');
+      if (dialog.open) dialog.close();
+    }
+    if (RT.account && RT.account.getStatus().hasConflict && !document.querySelector('dialog[open]')) openConflictDialog();
+    const main = $('main');
+    if (main) main.focus({ preventScroll: true });
+  }
+
+  function dismissIntro(immediate) {
+    const dialog = $('intro-dialog');
+    if (!dialog || !introIsOpen) return;
+    clearIntroTimers();
+    if (immediate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      completeIntro();
+      return;
+    }
+    dialog.classList.add('is-leaving');
+    introTimers.push(setTimeout(completeIntro, 560));
+  }
+
+  function showIntro() {
+    const dialog = $('intro-dialog');
+    if (!dialog || typeof dialog.showModal !== 'function' || dialog.open || introIsOpen) return false;
+    const status = RT.account ? RT.account.getStatus() : null;
+    const signedIn = !!(status && status.signedIn);
+    const user = signedIn && status.user ? status.user : null;
+    const rawName = user && user.displayName ? String(user.displayName).trim() : '';
+    const name = rawName && rawName.toLowerCase() !== 'there' ? rawName.slice(0, 40) : '';
+    const title = signedIn
+      ? (name ? 'Welcome back, ' + name : 'Welcome back')
+      : (RT.account && RT.account.hasMeaningfulData(state) ? 'Welcome back' : 'Welcome');
+    $('intro-kicker').textContent = introGreeting();
+    $('intro-title').textContent = title;
+    $('intro-sub').textContent = introSubtitle();
+    dialog.classList.remove('show-kicker', 'hide-kicker', 'show-title', 'show-sub', 'is-leaving');
+    try {
+      dialog.showModal();
+    } catch (error) {
+      return false;
+    }
+    introIsOpen = true;
+    document.documentElement.classList.add('intro-active');
+    markIntroSeen();
+    const skip = $('intro-skip');
+    if (skip) skip.focus({ preventScroll: true });
+    const after = (ms, fn) => {
+      introTimers.push(setTimeout(() => { if (introIsOpen) fn(); }, ms));
+    };
+    after(50, () => dialog.classList.add('show-kicker'));
+    after(720, () => dialog.classList.add('hide-kicker'));
+    after(860, () => dialog.classList.add('show-title'));
+    after(1480, () => dialog.classList.add('show-sub'));
+    after(2480, () => dismissIntro(false));
+    return true;
+  }
+
+  function maybeShowIntro() {
+    if (introIsOpen || introSeen()) return false;
+    const dialog = $('intro-dialog');
+    if (!dialog || typeof dialog.showModal !== 'function') return false;
+    if (document.querySelector('dialog[open]')) return false;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      markIntroSeen();
+      return false;
+    }
+    return showIntro();
+  }
+
   function init() {
     loadInfo = RT.store.load();
     state = loadInfo.state;
@@ -4669,8 +4885,10 @@ dialog::backdrop {
     applyTheme(choice, { persist: false });
     bind();
     route(true);
+    const hadAuthCallback = !!(RT.account && RT.account.hasAuthCallback());
     initAccount();
     if (loadInfo.warning) toast(loadInfo.warning, 8000);
+    if (!hadAuthCallback) maybeShowIntro();
   }
 
   function bind() {
@@ -4683,10 +4901,36 @@ dialog::backdrop {
     document.addEventListener('change', onChange);
     document.addEventListener('input', onInput);
     document.querySelectorAll('dialog').forEach(dialog => {
+      if (dialog.id === 'intro-dialog') return;
       dialog.addEventListener('click', event => {
         if (event.target === dialog) dialog.close();
       });
     });
+    const intro = $('intro-dialog');
+    if (intro) {
+      intro.addEventListener('cancel', event => {
+        event.preventDefault();
+        dismissIntro(false);
+      });
+      intro.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        event.stopPropagation();
+        dismissIntro(false);
+      }, true);
+      intro.addEventListener('click', event => {
+        if (event.target === intro) dismissIntro(false);
+      });
+      intro.addEventListener('close', () => {
+        if (!introIsOpen) return;
+        clearIntroTimers();
+        introIsOpen = false;
+        document.documentElement.classList.remove('intro-active');
+        intro.classList.remove('show-kicker', 'hide-kicker', 'show-title', 'show-sub', 'is-leaving');
+      });
+    }
+    const introSkip = $('intro-skip');
+    if (introSkip) introSkip.addEventListener('click', () => dismissIntro(false));
     $('confirm-yes').addEventListener('click', () => {
       const action = pendingConfirm;
       pendingConfirm = null;
@@ -6258,6 +6502,7 @@ dialog::backdrop {
     pendingWelcome = null;
     renderAll();
     if (welcome) showWelcome(welcome);
+    else maybeShowIntro();
   }
 
   function showWelcome(options) {
@@ -6372,6 +6617,7 @@ dialog::backdrop {
     if (!result) return;
     if (result.error) {
       toast(result.error, 7000);
+      maybeShowIntro();
       return;
     }
     if (result.type === 'recovery') {
@@ -6384,6 +6630,7 @@ dialog::backdrop {
       return;
     }
     await reconcileAfterAuth({ explicit: false });
+    maybeShowIntro();
   }
 
   function initAccount() {
