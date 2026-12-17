@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rbue5EVrDJah5+HZNCEpysjjGjnWMQczHGIzRjqT3jo=' 'sha256-AH7ic6uShmCmcKGMzzA0UkF0LxKwCBrFwV++BOvuRaM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://rdoiegxlnuloyluzaiov.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rbue5EVrDJah5+HZNCEpysjjGjnWMQczHGIzRjqT3jo=' 'sha256-6NEGz9celk+oOKCtGMwV3vpMT3Ae2gm5NzMJnRnFl84='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://rdoiegxlnuloyluzaiov.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="An A-level revision tracker for topics, confidence, exams and study time.">
 <meta name="theme-color" id="theme-color" content="#f2f5fa">
@@ -896,6 +896,50 @@ dialog::backdrop {
 .welcome-fact strong { display: block; overflow-wrap: anywhere; font-family: var(--font-display); font-size: 1.1rem; letter-spacing: -.02em; line-height: 1.2; }
 .welcome-fact span { display: block; margin-top: 3px; color: var(--muted); font-size: .73rem; line-height: 1.35; }
 
+/* ---- Break reset ---- */
+.break-dialog { width: min(460px, calc(100vw - 32px)); }
+.break-body { display: grid; gap: 14px; }
+.break-lead { color: var(--ink-soft); font-size: .92rem; line-height: 1.5; }
+.break-durations { margin-top: 2px; }
+.break-setup .form-actions { margin-top: 6px; }
+.break-running { display: grid; justify-items: center; gap: 14px; padding: 4px 0 2px; text-align: center; animation: break-enter .55s var(--ease-out) both; }
+.break-timer-wrap { position: relative; display: grid; place-items: center; width: 200px; height: 200px; }
+.break-glow { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%); pointer-events: none; }
+.break-ring { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+.break-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+.break-ring-orbit { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: .5 6.5; opacity: .38; transform-box: view-box; transform-origin: 50% 50%; }
+.break-ring-track, .break-ring-progress { fill: none; stroke-width: 7; }
+.break-ring-track { stroke: var(--surface-3); }
+.break-stop-a { stop-color: var(--accent); }
+.break-stop-b { stop-color: var(--accent-2); }
+.break-ring-progress { stroke: url(#break-gradient); stroke-linecap: round; stroke-dasharray: 339.292; stroke-dashoffset: 0; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 42%, transparent)); }
+.break-time { position: relative; font-family: var(--font-display); font-size: 2.5rem; font-weight: 680; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.break-time.is-ticking { animation: break-tick .4s var(--ease-out); }
+.break-prompt { max-width: 34ch; min-height: 3em; color: var(--ink-soft); font-size: .95rem; line-height: 1.5; }
+.break-prompt.is-changing { animation: break-prompt-in .55s var(--ease-out); }
+.break-running .form-actions { margin-top: 0; }
+.break-done { display: grid; justify-items: center; gap: 5px; padding: 20px 0 4px; text-align: center; animation: break-enter .5s var(--ease-out) both; }
+.break-done-title { font-family: var(--font-display); font-size: 1.55rem; font-weight: 680; letter-spacing: -.03em; }
+.break-done-sub { color: var(--muted); font-size: .9rem; }
+.break-done .form-actions { width: 100%; justify-content: center; margin-top: 14px; }
+@keyframes break-tick {
+  0% { opacity: .68; transform: translateY(2%) scale(1.05); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes break-prompt-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes break-enter {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 560px) {
+  .break-dialog { width: calc(100vw - 20px); }
+  .break-timer-wrap { width: 176px; height: 176px; }
+  .break-time { font-size: 2.2rem; }
+}
+
 /* ---- Welcome intro ---- */
 html.intro-active { overflow: hidden; }
 .intro-dialog {
@@ -1084,6 +1128,20 @@ html.intro-active { overflow: hidden; }
     from { opacity: .7; transform: scale(.9); }
     to { opacity: 1; transform: scale(1.15); }
   }
+  .break-running .break-glow { animation: break-breathe 9s ease-in-out infinite; }
+  .break-running .break-ring { animation: break-ring-breathe 9s ease-in-out infinite; }
+  .break-running .break-ring-orbit { animation: break-orbit 46s linear infinite; }
+  @keyframes break-breathe {
+    0%, 100% { opacity: .55; transform: scale(.9); }
+    50% { opacity: 1; transform: scale(1.08); }
+  }
+  @keyframes break-ring-breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  @keyframes break-orbit {
+    to { transform: rotate(360deg); }
+  }
   ::view-transition-old(root) { animation: none; }
   ::view-transition-new(root) {
     animation: theme-reveal .52s var(--ease-out) both;
@@ -1171,6 +1229,7 @@ html.intro-active { overflow: hidden; }
           </div>
           <div class="page-head-actions">
             <button class="btn" type="button" data-action="go-topics">View topics</button>
+            <button class="btn" type="button" data-action="open-break">Take a break</button>
             <button class="btn primary" type="button" data-action="open-log">Log study</button>
           </div>
         </div>
@@ -1817,6 +1876,63 @@ html.intro-active { overflow: hidden; }
     <div class="welcome-facts" id="welcome-facts"></div>
     <div class="form-actions">
       <button class="btn primary" type="button" data-close="welcome-dialog">Start today</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="break-dialog" class="break-dialog" aria-labelledby="break-title" aria-describedby="break-sub">
+  <div class="dialog-head">
+    <div>
+      <p class="eyebrow">Break reset</p>
+      <h2 id="break-title">Step away for a moment</h2>
+      <p id="break-sub">A short pause between sessions. No scores, no streak, nothing to keep up with.</p>
+    </div>
+    <button class="dialog-close" type="button" data-close="break-dialog" aria-label="Close break">×</button>
+  </div>
+  <div class="dialog-body break-body">
+    <p class="sr-only" id="break-status" role="status" aria-live="polite"></p>
+    <div class="break-setup" id="break-setup">
+      <p class="break-lead">Choose a length. The timer ends by itself, and you can leave at any point.</p>
+      <div class="segmented break-durations" role="group" aria-label="Break length" id="break-durations">
+        <button type="button" data-break-minutes="1" aria-pressed="false">1 min</button>
+        <button type="button" data-break-minutes="3" aria-pressed="false">3 min</button>
+        <button type="button" data-break-minutes="5" aria-pressed="true">5 min</button>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="button" data-close="break-dialog">Not now</button>
+        <button class="btn primary" type="button" id="break-start" data-action="start-break">Start 5-minute break</button>
+      </div>
+    </div>
+    <div class="break-running" id="break-running" hidden>
+      <div class="break-timer-wrap">
+        <div class="break-glow" aria-hidden="true"></div>
+        <div class="break-ring" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="break-gradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" class="break-stop-a"></stop>
+                <stop offset="100%" class="break-stop-b"></stop>
+              </linearGradient>
+            </defs>
+            <circle class="break-ring-orbit" cx="60" cy="60" r="59"></circle>
+            <circle class="break-ring-track" cx="60" cy="60" r="54"></circle>
+            <circle class="break-ring-progress" id="break-ring-progress" cx="60" cy="60" r="54"></circle>
+          </svg>
+          <span class="break-time" id="break-time">05:00</span>
+        </div>
+      </div>
+      <p class="break-prompt" id="break-prompt">Look at something far away for a few seconds.</p>
+      <p class="sr-only">A timer is running. You'll hear an update at the halfway point, one minute left, and when the break ends.</p>
+      <div class="form-actions">
+        <button class="btn" type="button" id="break-end" data-action="end-break">End break</button>
+      </div>
+    </div>
+    <div class="break-done" id="break-done" hidden>
+      <p class="break-done-title">Break done.</p>
+      <p class="break-done-sub">Back when you're ready.</p>
+      <div class="form-actions">
+        <button class="btn primary" type="button" id="break-finish" data-close="break-dialog">Back to today</button>
+      </div>
     </div>
   </div>
 </dialog>
@@ -4662,6 +4778,15 @@ html.intro-active { overflow: hidden; }
   const THEME_KEY = 'revtracker.theme';
   const INTRO_KEY = 'revtracker.intro.v1';
   const THEME_CHOICES = ['light', 'dark', 'system'];
+  const BREAK_PROMPTS = [
+    'Look at something far away for a few seconds.',
+    'Stand up and stretch your shoulders.',
+    'Get a glass of water.',
+    'Breathe in for four, out for six.',
+    'Think about the one thing you\'ll do next.',
+    'Let your eyes rest. Blink slowly.'
+  ];
+  const BREAK_RING_CIRCUMFERENCE = 339.292;
   const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
   const PAGES = {
     today: { title: 'Today', kicker: 'Overview' },
@@ -4681,6 +4806,10 @@ html.intro-active { overflow: hidden; }
   let pendingWelcome = null;
   let introTimers = [];
   let introIsOpen = false;
+  let breakTimer = null;
+  let breakPromptTimer = null;
+  let breakFrame = null;
+  const breakState = { minutes: 5, endAt: 0, totalMs: 0, running: false, promptIndex: 0, announced: {} };
   const ui = {
     page: 'today',
     query: '',
@@ -4931,6 +5060,12 @@ html.intro-active { overflow: hidden; }
     }
     const introSkip = $('intro-skip');
     if (introSkip) introSkip.addEventListener('click', () => dismissIntro(false));
+    const breakDialog = $('break-dialog');
+    if (breakDialog) breakDialog.addEventListener('close', resetBreakDialog);
+    window.addEventListener('pagehide', stopBreakTimers);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && breakState.running) updateBreakClock();
+    });
     $('confirm-yes').addEventListener('click', () => {
       const action = pendingConfirm;
       pendingConfirm = null;
@@ -5017,6 +5152,182 @@ html.intro-active { overflow: hidden; }
     button.className = options.danger ? 'btn danger' : 'btn primary';
     openDialog('confirm-dialog');
     button.focus();
+  }
+
+  function setBreakMinutes(minutes) {
+    const value = [1, 3, 5].includes(Number(minutes)) ? Number(minutes) : 5;
+    breakState.minutes = value;
+    document.querySelectorAll('#break-durations [data-break-minutes]').forEach(button => {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.breakMinutes) === value));
+    });
+    const start = $('break-start');
+    if (start) start.textContent = 'Start ' + value + '-minute break';
+  }
+
+  function setBreakPrompt(index, animate) {
+    const prompt = $('break-prompt');
+    if (!prompt) return;
+    prompt.textContent = BREAK_PROMPTS[index % BREAK_PROMPTS.length];
+    if (animate) {
+      prompt.classList.remove('is-changing');
+      void prompt.offsetWidth;
+      prompt.classList.add('is-changing');
+    }
+  }
+
+  function setBreakRing(remainingMs) {
+    const progress = $('break-ring-progress');
+    if (!progress) return;
+    const total = breakState.totalMs || 1;
+    const ratio = Math.max(0, Math.min(1, remainingMs / total));
+    progress.style.strokeDashoffset = String(BREAK_RING_CIRCUMFERENCE * (1 - ratio));
+  }
+
+  function renderBreakTime(remainingMs, animate) {
+    const time = $('break-time');
+    if (!time) return;
+    const seconds = Math.max(0, Math.ceil(remainingMs / 1000));
+    const mm = Math.floor(seconds / 60);
+    const ss = seconds % 60;
+    const text = String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+    if (time.textContent === text) return;
+    time.textContent = text;
+    if (animate) {
+      time.classList.remove('is-ticking');
+      void time.offsetWidth;
+      time.classList.add('is-ticking');
+    }
+  }
+
+  function breakAllowsMotion() {
+    return !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function stopBreakTimers() {
+    if (breakTimer) {
+      clearInterval(breakTimer);
+      breakTimer = null;
+    }
+    if (breakPromptTimer) {
+      clearInterval(breakPromptTimer);
+      breakPromptTimer = null;
+    }
+    if (breakFrame !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(breakFrame);
+    breakFrame = null;
+  }
+
+  function announceBreak(message) {
+    const status = $('break-status');
+    if (status) status.textContent = message;
+  }
+
+  function resetBreakDialog() {
+    stopBreakTimers();
+    breakState.running = false;
+    breakState.endAt = 0;
+    breakState.totalMs = 0;
+    breakState.promptIndex = 0;
+    breakState.announced = {};
+    const setup = $('break-setup');
+    const running = $('break-running');
+    const done = $('break-done');
+    if (setup) setup.hidden = false;
+    if (running) running.hidden = true;
+    if (done) done.hidden = true;
+    const progress = $('break-ring-progress');
+    if (progress) progress.style.strokeDashoffset = '0';
+    const time = $('break-time');
+    if (time) time.classList.remove('is-ticking');
+    const prompt = $('break-prompt');
+    if (prompt) prompt.classList.remove('is-changing');
+    renderBreakTime(0, false);
+    setBreakPrompt(0, false);
+    announceBreak('');
+    setBreakMinutes(breakState.minutes);
+  }
+
+  function openBreakDialog() {
+    resetBreakDialog();
+    openDialog('break-dialog');
+    const start = $('break-start');
+    if (start) setTimeout(() => start.focus({ preventScroll: true }), 40);
+  }
+
+  function updateBreakClock() {
+    if (!breakState.running) return;
+    const remaining = Math.max(0, breakState.endAt - Date.now());
+    renderBreakTime(remaining, true);
+    setBreakRing(remaining);
+    if (remaining <= 0) {
+      finishBreak();
+      return;
+    }
+    if (breakState.totalMs > 70000 && remaining <= 60000 && !breakState.announced.minute) {
+      breakState.announced.minute = true;
+      announceBreak('One minute left.');
+    } else if (breakState.totalMs > 90000 && remaining <= breakState.totalMs / 2 && !breakState.announced.half) {
+      breakState.announced.half = true;
+      announceBreak('Halfway through your break.');
+    }
+  }
+
+  function runBreakFrame() {
+    breakFrame = null;
+    if (!breakState.running) return;
+    updateBreakClock();
+    if (breakState.running && breakAllowsMotion()) breakFrame = requestAnimationFrame(runBreakFrame);
+  }
+
+  function startBreak() {
+    stopBreakTimers();
+    const minutes = breakState.minutes;
+    breakState.totalMs = minutes * 60000;
+    breakState.endAt = Date.now() + breakState.totalMs;
+    breakState.running = true;
+    breakState.promptIndex = 0;
+    breakState.announced = {};
+    const setup = $('break-setup');
+    const running = $('break-running');
+    const done = $('break-done');
+    if (setup) setup.hidden = true;
+    if (done) done.hidden = true;
+    if (running) running.hidden = false;
+    const time = $('break-time');
+    if (time) time.classList.remove('is-ticking');
+    const prompt = $('break-prompt');
+    if (prompt) prompt.classList.remove('is-changing');
+    setBreakPrompt(0, false);
+    updateBreakClock();
+    if (breakAllowsMotion() && typeof requestAnimationFrame === 'function') breakFrame = requestAnimationFrame(runBreakFrame);
+    else breakTimer = setInterval(updateBreakClock, 500);
+    breakPromptTimer = setInterval(() => {
+      if (!breakState.running) return;
+      breakState.promptIndex = (breakState.promptIndex + 1) % BREAK_PROMPTS.length;
+      setBreakPrompt(breakState.promptIndex, true);
+    }, 45000);
+    announceBreak('Break started. ' + minutes + (minutes === 1 ? ' minute.' : ' minutes.'));
+    const end = $('break-end');
+    if (end) end.focus({ preventScroll: true });
+  }
+
+  function finishBreak() {
+    stopBreakTimers();
+    breakState.running = false;
+    renderBreakTime(0, false);
+    setBreakRing(0);
+    const running = $('break-running');
+    const done = $('break-done');
+    if (running) running.hidden = true;
+    if (done) done.hidden = false;
+    announceBreak('Break done. Back when you\'re ready.');
+    const finish = $('break-finish');
+    if (finish) finish.focus({ preventScroll: true });
+  }
+
+  function endBreak() {
+    stopBreakTimers();
+    breakState.running = false;
+    closeDialog('break-dialog');
   }
 
   function subjectName(id) {
@@ -6657,6 +6968,11 @@ html.intro-active { overflow: hidden; }
       setTopicConfidence(dialogConfidence.dataset.confidence);
       return;
     }
+    const breakChoice = event.target.closest('#break-durations [data-break-minutes]');
+    if (breakChoice) {
+      setBreakMinutes(breakChoice.dataset.breakMinutes);
+      return;
+    }
     const logConfidence = event.target.closest('#log-confidence [data-log-confidence]');
     if (logConfidence) {
       setLogConfidence(logConfidence.dataset.logConfidence);
@@ -6706,6 +7022,12 @@ html.intro-active { overflow: hidden; }
       buildPlan();
     } else if (action === 'open-log') {
       openLogDialog(null);
+    } else if (action === 'open-break') {
+      openBreakDialog();
+    } else if (action === 'start-break') {
+      startBreak();
+    } else if (action === 'end-break') {
+      endBreak();
     } else if (action === 'log-session') {
       openLogDialog({ sessionId: id });
     } else if (action === 'log-review') {
