@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rbue5EVrDJah5+HZNCEpysjjGjnWMQczHGIzRjqT3jo=' 'sha256-6NEGz9celk+oOKCtGMwV3vpMT3Ae2gm5NzMJnRnFl84='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://rdoiegxlnuloyluzaiov.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rbue5EVrDJah5+HZNCEpysjjGjnWMQczHGIzRjqT3jo=' 'sha256-myB0OOOi2AaJA1NS/vyRicVxD7qGbNgqVYxOgtweWmc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://rdoiegxlnuloyluzaiov.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="An A-level revision tracker for topics, confidence, exams and study time.">
 <meta name="theme-color" id="theme-color" content="#f2f5fa">
@@ -940,6 +940,165 @@ dialog::backdrop {
   .break-time { font-size: 2.2rem; }
 }
 
+/* ---- Focus timer ---- */
+.focus-dialog {
+  width: min(540px, calc(100vw - 32px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  background:
+    radial-gradient(420px 280px at 88% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    var(--surface);
+}
+.focus-ambience { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.focus-orb { position: absolute; border-radius: 50%; opacity: .85; will-change: transform; }
+.focus-orb-a { top: -112px; right: -92px; width: 320px; height: 320px; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent), transparent 68%); }
+.focus-orb-b { bottom: -128px; left: -104px; width: 340px; height: 340px; background: radial-gradient(circle, color-mix(in srgb, var(--accent-2) 22%, transparent), transparent 68%); }
+.focus-head, .focus-body { position: relative; z-index: 1; }
+.focus-head .eyebrow { color: var(--accent-strong); }
+.focus-head h2 { font-size: clamp(1.32rem, 3.2vw, 1.58rem); letter-spacing: -.035em; }
+
+.focus-setup { display: grid; gap: 14px; }
+.focus-session-card {
+  display: grid;
+  gap: 4px;
+  padding: 15px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  border-radius: 13px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 85%, transparent), color-mix(in srgb, var(--accent-2-soft) 55%, transparent));
+}
+.focus-card-label { color: var(--accent-strong); font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.focus-session-card strong { font-family: var(--font-display); font-size: 1.28rem; letter-spacing: -.025em; line-height: 1.25; overflow-wrap: anywhere; }
+.focus-card-meta { color: var(--ink-soft); font-size: .8rem; line-height: 1.4; }
+.focus-standalone-fields { display: grid; gap: 13px; }
+.focus-duration-wrap { display: grid; gap: 5px; }
+.focus-durations { justify-self: start; }
+.focus-note { margin: -2px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+.focus-setup .form-actions { margin-top: 2px; }
+
+.focus-running {
+  display: grid;
+  justify-items: center;
+  gap: 11px;
+  padding: 4px 0 2px;
+  text-align: center;
+  animation: focus-stage-in .6s var(--ease-out) both;
+}
+.focus-running-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 25px;
+  padding: 3px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+  color: var(--accent-strong);
+  font-size: .67rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  transition: background .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
+}
+.focus-running-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: focus-pulse 2.6s ease-in-out infinite;
+}
+.focus-dialog.is-paused .focus-running-label {
+  border-color: color-mix(in srgb, var(--warn) 32%, var(--line));
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.focus-dialog.is-paused .focus-running-label::before { animation: none; opacity: .55; }
+.focus-timer-wrap { position: relative; display: grid; place-items: center; width: 232px; height: 232px; margin: 2px 0 2px; }
+.focus-glow {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 28%, transparent) 0%, color-mix(in srgb, var(--accent-2) 15%, transparent) 42%, transparent 70%);
+  pointer-events: none;
+}
+.focus-ring { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+.focus-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+.focus-ring-orbit { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: .45 5.6; opacity: .4; transform-box: view-box; transform-origin: 50% 50%; }
+.focus-ring-halo { fill: none; stroke: color-mix(in srgb, var(--accent) 16%, transparent); stroke-width: 1; }
+.focus-ring-track, .focus-ring-progress { fill: none; stroke-width: 6.6; }
+.focus-ring-track { stroke: var(--surface-3); }
+.focus-stop-a { stop-color: var(--accent); }
+.focus-stop-b { stop-color: var(--accent-2); }
+.focus-ring-progress {
+  stroke: url(#focus-gradient);
+  stroke-linecap: round;
+  stroke-dasharray: 351.858;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent));
+}
+.focus-time {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 3.05rem;
+  font-weight: 680;
+  letter-spacing: -.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: opacity .35s var(--ease);
+}
+.focus-time.is-ticking { animation: focus-tick .42s var(--ease-out); }
+.focus-dialog.is-paused .focus-time { opacity: .55; }
+.focus-context { display: grid; gap: 2px; justify-items: center; max-width: 42ch; }
+.focus-context-subject { color: var(--accent-strong); font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.focus-context strong { font-family: var(--font-display); font-size: 1.12rem; letter-spacing: -.02em; line-height: 1.3; overflow-wrap: anywhere; }
+.focus-line { color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.focus-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 3px; }
+.focus-controls .btn { min-width: 108px; }
+
+.focus-result {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 0 4px;
+  text-align: center;
+  animation: focus-stage-in .55s var(--ease-out) both;
+}
+.focus-result-mark {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent-2) 14%, transparent));
+}
+.focus-result-ring { fill: none; stroke: url(#focus-result-gradient); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 144.5; stroke-dashoffset: 0; opacity: .95; }
+.focus-result-tick { fill: none; stroke: var(--accent-strong); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 0; }
+.focus-result-title { font-family: var(--font-display); font-size: 1.55rem; font-weight: 680; letter-spacing: -.03em; line-height: 1.2; }
+.focus-result-sub { max-width: 38ch; color: var(--ink-soft); font-size: .92rem; line-height: 1.5; }
+.focus-result-actions { width: 100%; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+@keyframes focus-tick {
+  0% { opacity: .68; transform: translateY(2%) scale(1.045); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes focus-stage-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes focus-pulse {
+  0%, 100% { opacity: .4; transform: scale(.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@media (max-width: 560px) {
+  .focus-dialog { width: calc(100vw - 20px); }
+  .focus-timer-wrap { width: 194px; height: 194px; }
+  .focus-time { font-size: 2.55rem; }
+  .focus-orb-a { width: 240px; height: 240px; top: -88px; right: -76px; }
+  .focus-orb-b { width: 260px; height: 260px; bottom: -104px; left: -88px; }
+  .focus-controls .btn { min-width: 100px; }
+}
+
 /* ---- Welcome intro ---- */
 html.intro-active { overflow: hidden; }
 .intro-dialog {
@@ -1142,6 +1301,51 @@ html.intro-active { overflow: hidden; }
   @keyframes break-orbit {
     to { transform: rotate(360deg); }
   }
+  .focus-dialog.is-running .focus-orb-a { animation: focus-orb-a 16s ease-in-out infinite alternate; }
+  .focus-dialog.is-running .focus-orb-b { animation: focus-orb-b 19s ease-in-out infinite alternate; }
+  .focus-dialog.is-running .focus-glow { animation: focus-breathe 12s ease-in-out infinite; }
+  .focus-dialog.is-running .focus-ring { animation: focus-ring-breathe 12s ease-in-out infinite; }
+  .focus-dialog.is-running .focus-ring-orbit { animation: focus-orbit 56s linear infinite; }
+  .focus-dialog.is-running.is-paused .focus-orb-a,
+  .focus-dialog.is-running.is-paused .focus-orb-b,
+  .focus-dialog.is-running.is-paused .focus-glow,
+  .focus-dialog.is-running.is-paused .focus-ring,
+  .focus-dialog.is-running.is-paused .focus-ring-orbit { animation-play-state: paused; }
+  @keyframes focus-orb-a {
+    from { transform: translate3d(0, 0, 0) scale(.95); opacity: .68; }
+    to { transform: translate3d(-10%, 8%, 0) scale(1.12); opacity: 1; }
+  }
+  @keyframes focus-orb-b {
+    from { transform: translate3d(0, 0, 0) scale(1.06); opacity: .62; }
+    to { transform: translate3d(9%, -7%, 0) scale(.94); opacity: 1; }
+  }
+  @keyframes focus-breathe {
+    0%, 100% { opacity: .5; transform: scale(.9); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+  @keyframes focus-ring-breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.026); }
+  }
+  @keyframes focus-orbit {
+    to { transform: rotate(360deg); }
+  }
+  .focus-dialog.is-complete .focus-result-mark { animation: focus-bloom 1.2s var(--ease-out) both; }
+  .focus-dialog.is-complete .focus-result-ring { animation: focus-result-draw .8s var(--ease-out) both; }
+  .focus-dialog.is-complete .focus-result-tick { animation: focus-result-tick .5s var(--ease-out) .38s both; }
+  @keyframes focus-bloom {
+    0% { opacity: .35; transform: scale(.78); }
+    55% { opacity: 1; transform: scale(1.09); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes focus-result-draw {
+    from { stroke-dashoffset: 144.5; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes focus-result-tick {
+    from { stroke-dashoffset: 30; }
+    to { stroke-dashoffset: 0; }
+  }
   ::view-transition-old(root) { animation: none; }
   ::view-transition-new(root) {
     animation: theme-reveal .52s var(--ease-out) both;
@@ -1230,6 +1434,7 @@ html.intro-active { overflow: hidden; }
           <div class="page-head-actions">
             <button class="btn" type="button" data-action="go-topics">View topics</button>
             <button class="btn" type="button" data-action="open-break">Take a break</button>
+            <button class="btn" type="button" data-action="open-focus">Focus</button>
             <button class="btn primary" type="button" data-action="open-log">Log study</button>
           </div>
         </div>
@@ -1932,6 +2137,101 @@ html.intro-active { overflow: hidden; }
       <p class="break-done-sub">Back when you're ready.</p>
       <div class="form-actions">
         <button class="btn primary" type="button" id="break-finish" data-close="break-dialog">Back to today</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="focus-dialog" class="focus-dialog" aria-labelledby="focus-title" aria-describedby="focus-sub">
+  <div class="focus-ambience" aria-hidden="true">
+    <span class="focus-orb focus-orb-a"></span>
+    <span class="focus-orb focus-orb-b"></span>
+  </div>
+  <div class="dialog-head focus-head">
+    <div>
+      <p class="eyebrow">Focus timer</p>
+      <h2 id="focus-title">One thing at a time</h2>
+      <p id="focus-sub">A quiet block for one topic. Pause or stop whenever you need; nothing is logged until you save it.</p>
+    </div>
+    <button class="dialog-close" type="button" id="focus-close" data-action="focus-close" aria-label="Close focus timer">×</button>
+  </div>
+  <div class="dialog-body focus-body">
+    <p class="sr-only" id="focus-status" role="status" aria-live="polite"></p>
+    <div class="focus-setup" id="focus-setup">
+      <div class="focus-session-card" id="focus-session-card">
+        <span class="focus-card-label" id="focus-card-label">Planned session</span>
+        <strong id="focus-card-topic">Topic</strong>
+        <span class="focus-card-meta" id="focus-card-meta"></span>
+      </div>
+      <div class="focus-standalone-fields" id="focus-standalone-fields" hidden>
+        <div class="field">
+          <label for="focus-topic">Topic</label>
+          <select id="focus-topic"></select>
+        </div>
+        <div class="focus-duration-wrap">
+          <span class="field-label" id="focus-duration-label">Length</span>
+          <div class="segmented focus-durations" role="group" aria-labelledby="focus-duration-label" id="focus-durations">
+            <button type="button" data-focus-minutes="15" aria-pressed="false">15 min</button>
+            <button type="button" data-focus-minutes="25" aria-pressed="true">25 min</button>
+            <button type="button" data-focus-minutes="45" aria-pressed="false">45 min</button>
+            <button type="button" data-focus-minutes="60" aria-pressed="false">60 min</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint focus-note">No sound or notifications. You can switch tabs; the clock stays accurate while you are away.</p>
+      <div class="form-actions">
+        <button class="btn" type="button" data-close="focus-dialog">Not now</button>
+        <button class="btn primary" type="button" id="focus-start" data-action="start-focus">Start 25 min focus</button>
+      </div>
+    </div>
+    <div class="focus-running" id="focus-running" hidden>
+      <p class="focus-running-label" id="focus-running-label">Focusing</p>
+      <div class="focus-timer-wrap">
+        <div class="focus-glow" aria-hidden="true"></div>
+        <div class="focus-ring" aria-hidden="true">
+          <svg viewBox="0 0 132 132">
+            <defs>
+              <linearGradient id="focus-gradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" class="focus-stop-a"></stop>
+                <stop offset="100%" class="focus-stop-b"></stop>
+              </linearGradient>
+            </defs>
+            <circle class="focus-ring-halo" cx="66" cy="66" r="50"></circle>
+            <circle class="focus-ring-orbit" cx="66" cy="66" r="64"></circle>
+            <circle class="focus-ring-track" cx="66" cy="66" r="56"></circle>
+            <circle class="focus-ring-progress" id="focus-ring-progress" cx="66" cy="66" r="56"></circle>
+          </svg>
+          <span class="focus-time" id="focus-time">25:00</span>
+        </div>
+      </div>
+      <div class="focus-context">
+        <span class="focus-context-subject" id="focus-context-subject"></span>
+        <strong id="focus-context-topic"></strong>
+      </div>
+      <p class="focus-line" id="focus-line">Stay with it. You can stop whenever you need.</p>
+      <div class="focus-controls">
+        <button class="btn" type="button" id="focus-pause" data-action="pause-focus">Pause</button>
+        <button class="btn ghost" type="button" id="focus-end" data-action="end-focus">End focus</button>
+      </div>
+    </div>
+    <div class="focus-result" id="focus-result" hidden>
+      <div class="focus-result-mark" aria-hidden="true">
+        <svg viewBox="0 0 52 52" width="60" height="60">
+          <defs>
+            <linearGradient id="focus-result-gradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" class="focus-stop-a"></stop>
+              <stop offset="100%" class="focus-stop-b"></stop>
+            </linearGradient>
+          </defs>
+          <circle class="focus-result-ring" cx="26" cy="26" r="23"></circle>
+          <path class="focus-result-tick" d="M15.5 27l7 6.5L36.5 19"></path>
+        </svg>
+      </div>
+      <p class="focus-result-title" id="focus-result-title">Focus block complete.</p>
+      <p class="focus-result-sub" id="focus-result-sub"></p>
+      <div class="form-actions focus-result-actions">
+        <button class="btn" type="button" data-close="focus-dialog">Back to today</button>
+        <button class="btn primary" type="button" id="focus-result-log" data-action="log-focus">Log this session</button>
       </div>
     </div>
   </div>
@@ -4787,6 +5087,9 @@ html.intro-active { overflow: hidden; }
     'Let your eyes rest. Blink slowly.'
   ];
   const BREAK_RING_CIRCUMFERENCE = 339.292;
+  const FOCUS_KEY = 'revtracker.focus.v1';
+  const FOCUS_DURATIONS = [15, 25, 45, 60];
+  const FOCUS_RING_CIRCUMFERENCE = 351.858;
   const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
   const PAGES = {
     today: { title: 'Today', kicker: 'Overview' },
@@ -4810,6 +5113,21 @@ html.intro-active { overflow: hidden; }
   let breakPromptTimer = null;
   let breakFrame = null;
   const breakState = { minutes: 5, endAt: 0, totalMs: 0, running: false, promptIndex: 0, announced: {} };
+  let focusTimer = null;
+  let focusFrame = null;
+  const focusState = {
+    status: 'idle',
+    mode: 'standalone',
+    sessionId: null,
+    topicId: null,
+    minutes: 25,
+    totalMs: 0,
+    elapsedMs: 0,
+    runStartedAt: 0,
+    announced: {},
+    resultMs: 0,
+    resultKind: 'complete'
+  };
   const ui = {
     page: 'today',
     query: '',
@@ -5017,7 +5335,10 @@ html.intro-active { overflow: hidden; }
     const hadAuthCallback = !!(RT.account && RT.account.hasAuthCallback());
     initAccount();
     if (loadInfo.warning) toast(loadInfo.warning, 8000);
-    if (!hadAuthCallback) maybeShowIntro();
+    if (!hadAuthCallback) {
+      restoreFocusSession();
+      maybeShowIntro();
+    }
   }
 
   function bind() {
@@ -5032,9 +5353,27 @@ html.intro-active { overflow: hidden; }
     document.querySelectorAll('dialog').forEach(dialog => {
       if (dialog.id === 'intro-dialog') return;
       dialog.addEventListener('click', event => {
-        if (event.target === dialog) dialog.close();
+        if (event.target !== dialog) return;
+        if (dialog.id === 'focus-dialog' && (focusState.status === 'running' || focusState.status === 'paused')) return;
+        dialog.close();
       });
     });
+    const focusDialog = $('focus-dialog');
+    if (focusDialog) {
+      focusDialog.addEventListener('cancel', event => {
+        if (focusState.status === 'running') {
+          event.preventDefault();
+          toggleFocusPause();
+        } else if (focusState.status === 'paused') {
+          event.preventDefault();
+          requestEndFocus();
+        }
+      });
+      focusDialog.addEventListener('close', () => {
+        if (focusDialog.open) return;
+        resetFocusDialog();
+      });
+    }
     const intro = $('intro-dialog');
     if (intro) {
       intro.addEventListener('cancel', event => {
@@ -5062,9 +5401,15 @@ html.intro-active { overflow: hidden; }
     if (introSkip) introSkip.addEventListener('click', () => dismissIntro(false));
     const breakDialog = $('break-dialog');
     if (breakDialog) breakDialog.addEventListener('close', resetBreakDialog);
-    window.addEventListener('pagehide', stopBreakTimers);
+    window.addEventListener('pagehide', () => {
+      stopBreakTimers();
+      if (focusState.status === 'running' || focusState.status === 'paused') persistFocus();
+      stopFocusTimers();
+    });
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && breakState.running) updateBreakClock();
+      if (document.hidden) return;
+      if (breakState.running) updateBreakClock();
+      if (focusState.status === 'running') updateFocusClock();
     });
     $('confirm-yes').addEventListener('click', () => {
       const action = pendingConfirm;
@@ -5330,6 +5675,622 @@ html.intro-active { overflow: hidden; }
     closeDialog('break-dialog');
   }
 
+  // ---- Focus timer ----
+
+  function focusAllowsMotion() {
+    return !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function focusTopic() {
+    return state.topics.find(topic => topic.id === focusState.topicId && !topic.archived) || null;
+  }
+
+  function focusSession() {
+    if (focusState.mode !== 'planned' || !focusState.sessionId || !state.plan) return null;
+    return state.plan.sessions.find(session => session.id === focusState.sessionId) || null;
+  }
+
+  function announceFocus(message) {
+    const status = $('focus-status');
+    if (status) status.textContent = message;
+  }
+
+  function restorePageTitle() {
+    document.title = PAGES[ui.page].title + ' · Revision Tracker';
+  }
+
+  function setFocusTitle(remainingMs) {
+    const seconds = Math.max(0, Math.ceil(remainingMs / 1000));
+    const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const ss = String(seconds % 60).padStart(2, '0');
+    const next = mm + ':' + ss + ' · Focus · Revision Tracker';
+    if (document.title !== next) document.title = next;
+  }
+
+  function setFocusRing(remainingMs) {
+    const progress = $('focus-ring-progress');
+    if (!progress) return;
+    const total = focusState.totalMs || 1;
+    const ratio = Math.max(0, Math.min(1, remainingMs / total));
+    progress.style.strokeDashoffset = String(FOCUS_RING_CIRCUMFERENCE * (1 - ratio));
+  }
+
+  function renderFocusTime(remainingMs, animate) {
+    const time = $('focus-time');
+    if (!time) return;
+    const seconds = Math.max(0, Math.ceil(remainingMs / 1000));
+    const text = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+    if (time.textContent === text) return;
+    time.textContent = text;
+    if (animate) {
+      time.classList.remove('is-ticking');
+      void time.offsetWidth;
+      time.classList.add('is-ticking');
+    }
+  }
+
+  function stopFocusTimers() {
+    if (focusTimer) {
+      clearInterval(focusTimer);
+      focusTimer = null;
+    }
+    if (focusFrame !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(focusFrame);
+    focusFrame = null;
+  }
+
+  function focusAllowsStorage() {
+    try {
+      return !!window.sessionStorage;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function persistFocus() {
+    if (!focusAllowsStorage()) return;
+    if (focusState.status !== 'running' && focusState.status !== 'paused') return;
+    try {
+      sessionStorage.setItem(FOCUS_KEY, JSON.stringify({
+        status: focusState.status,
+        mode: focusState.mode,
+        sessionId: focusState.sessionId,
+        topicId: focusState.topicId,
+        minutes: focusState.minutes,
+        totalMs: focusState.totalMs,
+        elapsedMs: focusState.elapsedMs,
+        runStartedAt: focusState.runStartedAt,
+        announced: focusState.announced
+      }));
+    } catch (error) {}
+  }
+
+  function clearFocusPersisted() {
+    if (!focusAllowsStorage()) return;
+    try { sessionStorage.removeItem(FOCUS_KEY); } catch (error) {}
+  }
+
+  function readFocusPersisted() {
+    if (!focusAllowsStorage()) return null;
+    let raw = null;
+    try { raw = sessionStorage.getItem(FOCUS_KEY); } catch (error) { return null; }
+    if (!raw) return null;
+    const discard = () => {
+      clearFocusPersisted();
+      return null;
+    };
+    try {
+      const data = JSON.parse(raw);
+      if (!data || (data.status !== 'running' && data.status !== 'paused')) return discard();
+      if (data.mode !== 'planned' && data.mode !== 'standalone') return discard();
+      const minutes = Number(data.minutes);
+      const totalMs = Number(data.totalMs);
+      if (!Number.isFinite(minutes) || minutes < 1 || minutes > 600) return discard();
+      if (!Number.isFinite(totalMs) || totalMs < 60000 || totalMs > 600 * 60000) return discard();
+      if (typeof data.topicId !== 'string' || !data.topicId) return discard();
+      const elapsedMs = Number(data.elapsedMs);
+      if (!Number.isFinite(elapsedMs) || elapsedMs < 0 || elapsedMs > totalMs) return discard();
+      const runStartedAt = Number(data.runStartedAt);
+      if (data.status === 'running' && (!Number.isFinite(runStartedAt) || runStartedAt <= 0)) return discard();
+      return {
+        status: data.status,
+        mode: data.mode,
+        sessionId: typeof data.sessionId === 'string' ? data.sessionId : null,
+        topicId: data.topicId,
+        minutes: Math.round(minutes),
+        totalMs,
+        elapsedMs,
+        runStartedAt: data.status === 'running' ? runStartedAt : 0,
+        announced: data.announced && typeof data.announced === 'object' ? data.announced : {}
+      };
+    } catch (error) {
+      return discard();
+    }
+  }
+
+  function focusElapsedMs(now) {
+    let elapsed = focusState.elapsedMs;
+    if (focusState.status === 'running' && focusState.runStartedAt) {
+      elapsed += Math.max(0, (now == null ? Date.now() : now) - focusState.runStartedAt);
+    }
+    return Math.max(0, Math.min(focusState.totalMs || 0, elapsed));
+  }
+
+  function focusRemainingMs(now) {
+    if (focusState.status === 'complete' || focusState.status === 'ended') return 0;
+    return Math.max(0, (focusState.totalMs || 0) - focusElapsedMs(now));
+  }
+
+  function showFocusPanel(panel) {
+    const setup = $('focus-setup');
+    const running = $('focus-running');
+    const result = $('focus-result');
+    if (setup) setup.hidden = panel !== 'setup';
+    if (running) running.hidden = panel !== 'running';
+    if (result) result.hidden = panel !== 'result';
+  }
+
+  function setFocusMinutes(minutes) {
+    const value = FOCUS_DURATIONS.includes(Number(minutes)) ? Number(minutes) : 25;
+    focusState.minutes = value;
+    document.querySelectorAll('#focus-durations [data-focus-minutes]').forEach(button => {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.focusMinutes) === value));
+    });
+    const start = $('focus-start');
+    if (start) start.textContent = 'Start ' + value + ' min focus';
+  }
+
+  function renderFocusSetup() {
+    const session = focusSession();
+    const planned = focusState.mode === 'planned' && !!session;
+    const card = $('focus-session-card');
+    const fields = $('focus-standalone-fields');
+    const activeTopics = state.topics.filter(topic => !topic.archived);
+    if (card) card.hidden = !planned;
+    if (fields) fields.hidden = planned;
+    if (planned) {
+      const topic = focusTopic();
+      if ($('focus-card-label')) $('focus-card-label').textContent = session.kind === 'review' ? 'Planned review' : 'Planned session';
+      if ($('focus-card-topic')) $('focus-card-topic').textContent = topic ? topic.name : 'Topic';
+      if ($('focus-card-meta')) $('focus-card-meta').textContent = [
+        topic ? subjectName(topic.subjectId) : 'No subject',
+        session.kind === 'review' ? 'Spaced review' : 'Study',
+        session.start + '–' + session.end,
+        U.minutesLabel(focusState.minutes)
+      ].join(' · ');
+    } else {
+      const select = $('focus-topic');
+      if (select) {
+        select.innerHTML = activeTopics.map(topic =>
+          '<option value="' + esc(topic.id) + '">' + esc(topic.name + ' — ' + subjectName(topic.subjectId)) + '</option>'
+        ).join('');
+        if (activeTopics.some(topic => topic.id === focusState.topicId)) select.value = focusState.topicId;
+      }
+      setFocusMinutes(focusState.minutes);
+    }
+    const start = $('focus-start');
+    if (start) start.textContent = 'Start ' + focusState.minutes + ' min focus';
+  }
+
+  function openFocusSetup(opts) {
+    const options = opts || {};
+    const activeTopics = state.topics.filter(topic => !topic.archived);
+    let session = null;
+    if (options.sessionId) {
+      session = state.plan ? state.plan.sessions.find(item => item.id === options.sessionId) : null;
+      if (!session) {
+        toast('That planned session no longer exists. Rebuild the plan to refresh it.');
+        return;
+      }
+      if (session.status === 'done') {
+        toast('That session is already logged.');
+        return;
+      }
+      if (session.status === 'skipped') {
+        toast('Restore that session before focusing on it.');
+        return;
+      }
+      if (!activeTopics.some(item => item.id === session.topicId)) {
+        toast('That session\'s topic is no longer available. Use Focus to choose a topic.');
+        return;
+      }
+    } else if (!activeTopics.length) {
+      toast('Add a topic before starting a focus block.');
+      openTopicDialog(null);
+      return;
+    }
+    stopFocusTimers();
+    clearFocusPersisted();
+    const dialog = $('focus-dialog');
+    if (dialog) dialog.classList.remove('is-running', 'is-paused', 'is-complete');
+    focusState.status = 'setup';
+    focusState.totalMs = 0;
+    focusState.elapsedMs = 0;
+    focusState.runStartedAt = 0;
+    focusState.announced = {};
+    focusState.resultMs = 0;
+    focusState.resultKind = 'complete';
+    if (session) {
+      focusState.mode = 'planned';
+      focusState.sessionId = session.id;
+      focusState.topicId = session.topicId;
+      focusState.minutes = Math.max(1, sessionLength(session) || 25);
+    } else {
+      focusState.mode = 'standalone';
+      focusState.sessionId = null;
+      focusState.minutes = 25;
+      const ranked = activeTopics.slice().sort((a, b) => {
+        if (a.confidence !== b.confidence) return a.confidence - b.confidence;
+        return (a.lastStudiedOn || '').localeCompare(b.lastStudiedOn || '') || a.name.localeCompare(b.name);
+      });
+      focusState.topicId = ranked[0] ? ranked[0].id : null;
+    }
+    const time = $('focus-time');
+    if (time) {
+      time.textContent = String(focusState.minutes).padStart(2, '0') + ':00';
+      time.classList.remove('is-ticking');
+    }
+    const progress = $('focus-ring-progress');
+    if (progress) progress.style.strokeDashoffset = '0';
+    announceFocus('');
+    renderFocusSetup();
+    showFocusPanel('setup');
+    openDialog('focus-dialog');
+    const start = $('focus-start');
+    if (start) setTimeout(() => { if (focusState.status === 'setup') start.focus({ preventScroll: true }); }, 40);
+  }
+
+  function updateFocusRunningUI() {
+    const topic = focusTopic();
+    const paused = focusState.status === 'paused';
+    if ($('focus-context-subject')) $('focus-context-subject').textContent = topic ? subjectName(topic.subjectId) : 'Focus';
+    if ($('focus-context-topic')) $('focus-context-topic').textContent = topic ? topic.name : 'Focus block';
+    if ($('focus-running-label')) $('focus-running-label').textContent = paused ? 'Paused' : 'Focusing';
+    if ($('focus-pause')) $('focus-pause').textContent = paused ? 'Resume' : 'Pause';
+  }
+
+  function updateFocusClock() {
+    if (focusState.status !== 'running') return;
+    const remaining = focusRemainingMs();
+    renderFocusTime(remaining, true);
+    setFocusRing(remaining);
+    setFocusTitle(remaining);
+    if (remaining <= 0) {
+      completeFocus();
+      return;
+    }
+    if (focusState.totalMs > 6 * 60000 && remaining <= 60000 && !focusState.announced.minute) {
+      focusState.announced.minute = true;
+      persistFocus();
+      announceFocus('One minute left.');
+    } else if (focusState.totalMs > 20 * 60000 && remaining <= focusState.totalMs / 2 && !focusState.announced.half) {
+      focusState.announced.half = true;
+      persistFocus();
+      announceFocus('Halfway through your focus block.');
+    }
+  }
+
+  function runFocusFrame() {
+    focusFrame = null;
+    if (focusState.status !== 'running') return;
+    updateFocusClock();
+    if (focusState.status === 'running' && focusAllowsMotion()) focusFrame = requestAnimationFrame(runFocusFrame);
+  }
+
+  function startFocusLoop() {
+    stopFocusTimers();
+    if (focusState.status !== 'running') return;
+    if (focusAllowsMotion() && typeof requestAnimationFrame === 'function') focusFrame = requestAnimationFrame(runFocusFrame);
+    else focusTimer = setInterval(updateFocusClock, 500);
+  }
+
+  function startFocus() {
+    const activeTopics = state.topics.filter(topic => !topic.archived);
+    let topic = null;
+    if (focusState.mode === 'planned') {
+      const session = focusSession();
+      if (!session) {
+        toast('That planned session no longer exists. Rebuild the plan to refresh it.');
+        closeDialog('focus-dialog');
+        return;
+      }
+      if (session.status === 'done') {
+        toast('That session is already logged.');
+        closeDialog('focus-dialog');
+        return;
+      }
+      if (session.status === 'skipped') {
+        toast('Restore that session before focusing on it.');
+        closeDialog('focus-dialog');
+        return;
+      }
+      topic = activeTopics.find(item => item.id === session.topicId) || null;
+      if (!topic) {
+        toast('That session\'s topic is no longer available.');
+        closeDialog('focus-dialog');
+        return;
+      }
+      focusState.topicId = topic.id;
+      focusState.minutes = Math.max(1, sessionLength(session) || 25);
+    } else {
+      focusState.mode = 'standalone';
+      focusState.sessionId = null;
+      const chosen = $('focus-topic') ? $('focus-topic').value : focusState.topicId;
+      topic = activeTopics.find(item => item.id === chosen) || activeTopics[0] || null;
+      if (!topic) {
+        toast('Add a topic before starting a focus block.');
+        closeDialog('focus-dialog');
+        openTopicDialog(null);
+        return;
+      }
+      focusState.topicId = topic.id;
+      focusState.minutes = FOCUS_DURATIONS.includes(Number(focusState.minutes)) ? Number(focusState.minutes) : 25;
+    }
+    stopFocusTimers();
+    focusState.totalMs = focusState.minutes * 60000;
+    focusState.elapsedMs = 0;
+    focusState.runStartedAt = Date.now();
+    focusState.status = 'running';
+    focusState.announced = {};
+    focusState.resultMs = 0;
+    focusState.resultKind = 'complete';
+    const dialog = $('focus-dialog');
+    if (dialog) {
+      dialog.classList.remove('is-paused', 'is-complete');
+      dialog.classList.add('is-running');
+    }
+    const time = $('focus-time');
+    if (time) time.classList.remove('is-ticking');
+    updateFocusRunningUI();
+    showFocusPanel('running');
+    persistFocus();
+    renderFocusTime(focusState.totalMs, false);
+    setFocusRing(focusState.totalMs);
+    announceFocus('Focus started. ' + focusState.minutes + (focusState.minutes === 1 ? ' minute' : ' minutes') + ' on ' + topic.name + '.');
+    updateFocusClock();
+    if (focusState.status === 'running') startFocusLoop();
+    const pause = $('focus-pause');
+    if (pause) pause.focus({ preventScroll: true });
+  }
+
+  function toggleFocusPause() {
+    if (focusState.status === 'running') {
+      focusState.elapsedMs = focusElapsedMs();
+      focusState.runStartedAt = 0;
+      focusState.status = 'paused';
+      stopFocusTimers();
+      persistFocus();
+      const dialog = $('focus-dialog');
+      if (dialog) dialog.classList.add('is-paused');
+      renderFocusTime(focusRemainingMs(), false);
+      restorePageTitle();
+      updateFocusRunningUI();
+      announceFocus('Focus paused.');
+    } else if (focusState.status === 'paused') {
+      focusState.status = 'running';
+      focusState.runStartedAt = Date.now();
+      persistFocus();
+      const dialog = $('focus-dialog');
+      if (dialog) dialog.classList.remove('is-paused');
+      updateFocusRunningUI();
+      announceFocus('Focus resumed.');
+      updateFocusClock();
+      if (focusState.status === 'running') startFocusLoop();
+    }
+  }
+
+  function focusDialogIsTop() {
+    return !document.querySelector('dialog[open]:not(#focus-dialog)');
+  }
+
+  function showFocusResult() {
+    const topic = focusTopic();
+    const name = topic ? topic.name : 'your topic';
+    const minutes = Math.max(1, Math.floor((focusState.resultMs || 0) / 60000));
+    const complete = focusState.resultKind === 'complete';
+    const dialog = $('focus-dialog');
+    if (dialog) {
+      dialog.classList.remove('is-running', 'is-paused');
+      dialog.classList.add('is-complete');
+    }
+    if ($('focus-result-title')) $('focus-result-title').textContent = complete ? 'Focus block complete.' : 'Focus ended.';
+    if ($('focus-result-sub')) $('focus-result-sub').textContent = complete
+      ? U.minutesLabel(minutes) + ' on ' + name + '.'
+      : 'You focused ' + U.minutesLabel(minutes) + ' on ' + name + '.';
+    const log = $('focus-result-log');
+    if (log) {
+      if (!topic) {
+        log.hidden = true;
+      } else {
+        log.hidden = false;
+        const session = focusState.mode === 'planned' ? focusSession() : null;
+        const canLink = complete && session && session.status === 'planned' && session.topicId === topic.id;
+        log.textContent = canLink ? 'Log this session' : 'Log ' + minutes + (minutes === 1 ? ' minute' : ' minutes');
+      }
+    }
+    showFocusPanel('result');
+    announceFocus(complete
+      ? 'Focus block complete. ' + U.minutesLabel(minutes) + ' on ' + name + '.'
+      : 'Focus ended. You focused ' + U.minutesLabel(minutes) + ' on ' + name + '.');
+    if (focusDialogIsTop()) {
+      const target = log && !log.hidden ? log : document.querySelector('#focus-result [data-close="focus-dialog"]');
+      if (target) target.focus({ preventScroll: true });
+    }
+  }
+
+  function completeFocus() {
+    if (focusState.status !== 'running') return;
+    stopFocusTimers();
+    const totalMs = focusState.totalMs || 0;
+    focusState.elapsedMs = totalMs;
+    focusState.runStartedAt = 0;
+    focusState.status = 'complete';
+    focusState.resultMs = totalMs;
+    focusState.resultKind = 'complete';
+    clearFocusPersisted();
+    restorePageTitle();
+    renderFocusTime(0, false);
+    setFocusRing(0);
+    showFocusResult();
+  }
+
+  function requestEndFocus() {
+    if (focusState.status !== 'running' && focusState.status !== 'paused') return false;
+    const wholeMinutes = Math.floor(focusElapsedMs() / 60000);
+    showConfirm({
+      title: 'End this focus block?',
+      body: wholeMinutes >= 1
+        ? 'You\'ve focused ' + U.minutesLabel(wholeMinutes) + ' so far. You can log that time on the next screen, or close without logging.'
+        : 'You\'ve focused for less than a minute. Ending now closes the timer without a log.',
+      confirmLabel: 'End focus',
+      run() { endFocusNow(); }
+    });
+    return true;
+  }
+
+  function endFocusNow() {
+    if (focusState.status !== 'running' && focusState.status !== 'paused') return;
+    const elapsedMs = focusElapsedMs();
+    stopFocusTimers();
+    focusState.runStartedAt = 0;
+    focusState.elapsedMs = elapsedMs;
+    clearFocusPersisted();
+    restorePageTitle();
+    focusState.status = 'ended';
+    if (elapsedMs < 60000) {
+      closeDialog('focus-dialog');
+      return;
+    }
+    focusState.resultMs = elapsedMs;
+    focusState.resultKind = 'ended';
+    const remaining = Math.max(0, (focusState.totalMs || 0) - elapsedMs);
+    renderFocusTime(remaining, false);
+    setFocusRing(remaining);
+    showFocusResult();
+  }
+
+  function logFocusResult() {
+    if (focusState.status !== 'complete' && focusState.status !== 'ended') return;
+    const topic = focusTopic();
+    if (!topic) {
+      toast('That topic is no longer available.');
+      return;
+    }
+    const minutes = Math.max(1, Math.floor((focusState.resultMs || 0) / 60000));
+    const session = focusState.mode === 'planned' ? focusSession() : null;
+    const context = { topicId: topic.id, minutes };
+    if (session && session.status !== 'done') context.sessionId = session.id;
+    closeDialog('focus-dialog');
+    openLogDialog(context);
+  }
+
+  function resetFocusDialog() {
+    stopFocusTimers();
+    if (focusState.status === 'running' || focusState.status === 'paused') clearFocusPersisted();
+    restorePageTitle();
+    focusState.status = 'idle';
+    focusState.sessionId = null;
+    focusState.topicId = null;
+    focusState.totalMs = 0;
+    focusState.elapsedMs = 0;
+    focusState.runStartedAt = 0;
+    focusState.announced = {};
+    focusState.resultMs = 0;
+    focusState.resultKind = 'complete';
+    const dialog = $('focus-dialog');
+    if (dialog) dialog.classList.remove('is-running', 'is-paused', 'is-complete');
+    const time = $('focus-time');
+    if (time) time.classList.remove('is-ticking');
+    const log = $('focus-result-log');
+    if (log) log.hidden = false;
+    const progress = $('focus-ring-progress');
+    if (progress) progress.style.strokeDashoffset = '0';
+    showFocusPanel('setup');
+    announceFocus('');
+  }
+
+  function restoreFocusSession() {
+    const saved = readFocusPersisted();
+    if (!saved) return false;
+    const topic = state.topics.find(item => item.id === saved.topicId && !item.archived);
+    if (!topic) {
+      clearFocusPersisted();
+      return false;
+    }
+    let mode = saved.mode;
+    let sessionId = saved.sessionId;
+    if (mode === 'planned') {
+      const session = state.plan ? state.plan.sessions.find(item => item.id === sessionId && item.topicId === topic.id) : null;
+      if (!session || session.status === 'done') {
+        clearFocusPersisted();
+        return false;
+      }
+      if (session.status === 'skipped') {
+        mode = 'standalone';
+        sessionId = null;
+      }
+    }
+    const dialog = $('focus-dialog');
+    if (!dialog) {
+      clearFocusPersisted();
+      return false;
+    }
+    stopFocusTimers();
+    focusState.mode = mode;
+    focusState.sessionId = sessionId;
+    focusState.topicId = topic.id;
+    focusState.minutes = saved.minutes;
+    focusState.totalMs = saved.totalMs;
+    focusState.elapsedMs = saved.elapsedMs;
+    focusState.runStartedAt = saved.runStartedAt;
+    focusState.status = saved.status;
+    focusState.announced = saved.announced || {};
+    focusState.resultMs = 0;
+    focusState.resultKind = 'complete';
+    dialog.classList.remove('is-paused', 'is-complete');
+    dialog.classList.add('is-running');
+    const time = $('focus-time');
+    if (time) time.classList.remove('is-ticking');
+    updateFocusRunningUI();
+    showFocusPanel('running');
+    const remaining = focusRemainingMs();
+    if (saved.status === 'running' && remaining <= 0) {
+      focusState.runStartedAt = 0;
+      focusState.elapsedMs = focusState.totalMs;
+      focusState.status = 'complete';
+      focusState.resultMs = focusState.totalMs;
+      focusState.resultKind = 'complete';
+      clearFocusPersisted();
+      restorePageTitle();
+      renderFocusTime(0, false);
+      setFocusRing(0);
+      openDialog('focus-dialog');
+      showFocusResult();
+      return true;
+    }
+    openDialog('focus-dialog');
+    if (saved.status === 'paused') {
+      dialog.classList.add('is-paused');
+      renderFocusTime(remaining, false);
+      setFocusRing(remaining);
+      restorePageTitle();
+      updateFocusRunningUI();
+      announceFocus('Focus paused.');
+      const pause = $('focus-pause');
+      if (pause) pause.focus({ preventScroll: true });
+    } else {
+      renderFocusTime(remaining, false);
+      setFocusRing(remaining);
+      announceFocus('Focus timer restored.');
+      updateFocusClock();
+      if (focusState.status === 'running') {
+        startFocusLoop();
+        const pause = $('focus-pause');
+        if (pause) pause.focus({ preventScroll: true });
+      }
+    }
+    return true;
+  }
+
   function subjectName(id) {
     const subject = state.subjects.find(s => s.id === id);
     return subject ? subject.name : 'No subject';
@@ -5417,7 +6378,8 @@ html.intro-active { overflow: hidden; }
     const confidence = topic ? M.confidence(topic.confidence).label : '';
     const meta = subject + ' · ' + (isReview ? 'Spaced review' : 'Study') + (confidence ? ' · ' + confidence : '');
     let statusPill = '<span class="pill">Planned</span>';
-    let actions = '<button class="btn primary small" type="button" data-action="log-session" data-id="' + esc(session.id) + '">' + (isReview ? 'Complete review' : 'Log session') + '</button>' +
+    let actions = '<button class="btn small" type="button" data-action="focus-session" data-id="' + esc(session.id) + '">Focus</button>' +
+      '<button class="btn primary small" type="button" data-action="log-session" data-id="' + esc(session.id) + '">' + (isReview ? 'Complete review' : 'Log session') + '</button>' +
       '<button class="btn ghost small" type="button" data-action="skip-session" data-id="' + esc(session.id) + '">Skip</button>';
     if (session.status === 'done') {
       statusPill = '<span class="pill high">Logged</span>';
@@ -6029,6 +6991,10 @@ html.intro-active { overflow: hidden; }
     const topic = activeTopics.find(t => t.id === requested) || ranked[0];
     const isReview = !!((session && session.kind === 'review') || review);
     const length = session ? Math.max(1, sessionLength(session)) : (review ? Math.max(1, topic.review && topic.review.minutes ? topic.review.minutes : 20) : 25);
+    const requestedMinutes = Number(opts.minutes);
+    const preset = opts.minutes != null && Number.isFinite(requestedMinutes) && requestedMinutes >= 1 && requestedMinutes <= 600
+      ? Math.round(requestedMinutes)
+      : length;
     ui.logContext = {
       sessionId: session ? session.id : null,
       reviewId: session ? (session.reviewId || null) : (review ? review.id : null),
@@ -6047,7 +7013,7 @@ html.intro-active { overflow: hidden; }
     $('log-topic').disabled = !!(session || review);
     $('log-date').value = opts.date || U.todayKey();
     $('log-date').max = U.todayKey();
-    $('log-minutes').value = String(length);
+    $('log-minutes').value = String(preset);
     $('log-mode').value = isReview ? 'review' : (opts.mode || 'study');
     $('log-mode').disabled = isReview;
     $('log-notes').value = '';
@@ -6973,6 +7939,11 @@ html.intro-active { overflow: hidden; }
       setBreakMinutes(breakChoice.dataset.breakMinutes);
       return;
     }
+    const focusChoice = event.target.closest('#focus-durations [data-focus-minutes]');
+    if (focusChoice) {
+      if (focusState.status === 'setup' && focusState.mode === 'standalone') setFocusMinutes(focusChoice.dataset.focusMinutes);
+      return;
+    }
     const logConfidence = event.target.closest('#log-confidence [data-log-confidence]');
     if (logConfidence) {
       setLogConfidence(logConfidence.dataset.logConfidence);
@@ -7028,6 +7999,20 @@ html.intro-active { overflow: hidden; }
       startBreak();
     } else if (action === 'end-break') {
       endBreak();
+    } else if (action === 'open-focus') {
+      openFocusSetup(null);
+    } else if (action === 'focus-session') {
+      openFocusSetup({ sessionId: id });
+    } else if (action === 'start-focus') {
+      startFocus();
+    } else if (action === 'pause-focus') {
+      toggleFocusPause();
+    } else if (action === 'end-focus') {
+      requestEndFocus();
+    } else if (action === 'focus-close') {
+      if (!requestEndFocus()) closeDialog('focus-dialog');
+    } else if (action === 'log-focus') {
+      logFocusResult();
     } else if (action === 'log-session') {
       openLogDialog({ sessionId: id });
     } else if (action === 'log-review') {
