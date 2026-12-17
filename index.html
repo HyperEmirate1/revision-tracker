@@ -3,30 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rbue5EVrDJah5+HZNCEpysjjGjnWMQczHGIzRjqT3jo=' 'sha256-myB0OOOi2AaJA1NS/vyRicVxD7qGbNgqVYxOgtweWmc='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://rdoiegxlnuloyluzaiov.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nB0tPrFAeTazdVNMwcVaG8zWFZ4sY6A1DG+oF0I3BZ8=' 'sha256-7/Ktn9Y7d0Y3XvwLKa5pgYbdzdLwnDIKTDyjmDcPstk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://rdoiegxlnuloyluzaiov.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="An A-level revision tracker for topics, confidence, exams and study time.">
 <meta name="theme-color" id="theme-color" content="#f2f5fa">
 <title>Revision Tracker</title>
 <script>
 (function () {
+  var palettes = {
+    slate: { light: '#f2f5fa', dark: '#070d1b' },
+    forest: { light: '#eef3ec', dark: '#07130d' },
+    blossom: { light: '#f8eff4', dark: '#160a12' },
+    sunset: { light: '#fbf1e6', dark: '#160d07' },
+    ocean: { light: '#e9f4f7', dark: '#04121a' }
+  };
+  var root = document.documentElement;
   try {
     var choice = localStorage.getItem('revtracker.theme');
-    if (choice !== 'light' && choice !== 'dark' && choice !== 'system') {
+    var palette = localStorage.getItem('revtracker.palette');
+    var saved = null;
+    if ((choice !== 'light' && choice !== 'dark' && choice !== 'system') || !palettes[palette]) {
       var raw = localStorage.getItem('revtracker.v6');
-      var saved = raw ? JSON.parse(raw) : null;
+      saved = raw ? JSON.parse(raw) : null;
+    }
+    if (choice !== 'light' && choice !== 'dark' && choice !== 'system') {
       choice = saved && saved.settings && saved.settings.appearance ? saved.settings.appearance : 'system';
     }
+    if (!palettes[palette]) palette = saved && saved.settings && palettes[saved.settings.palette] ? saved.settings.palette : 'slate';
     if (choice !== 'light' && choice !== 'dark' && choice !== 'system') choice = 'system';
     var dark = choice === 'dark' || (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    var root = document.documentElement;
     root.dataset.theme = dark ? 'dark' : 'light';
     root.dataset.themeChoice = choice;
+    root.dataset.palette = palette;
     root.style.colorScheme = dark ? 'dark' : 'light';
     var meta = document.getElementById('theme-color');
-    if (meta) meta.content = dark ? '#070d1b' : '#f2f5fa';
+    if (meta) meta.content = palettes[palette][dark ? 'dark' : 'light'];
   } catch (error) {
-    document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.dataset.palette = 'slate';
   }
 })();
 </script>
@@ -95,6 +109,235 @@
   --glow-1: rgba(40, 86, 200, .30);
   --glow-2: rgba(20, 160, 140, .12);
   --panel-gradient: linear-gradient(180deg, #132039, #0c1629);
+}
+
+/* ---- Colour palettes (independent of light/dark) ---- */
+:root[data-theme="light"][data-palette="forest"] {
+  --paper: #eef3ec;
+  --paper-2: #e4ede3;
+  --surface: #ffffff;
+  --surface-2: #f3f8f1;
+  --surface-3: #e3eee0;
+  --surface-glass: rgba(255, 255, 255, .76);
+  --ink: #122218;
+  --ink-soft: #33483a;
+  --muted: #566b5c;
+  --line: #d5e2d2;
+  --line-strong: #b3c9af;
+  --accent: #1f7a55;
+  --accent-strong: #135c3e;
+  --accent-soft: #e0f2e8;
+  --accent-contrast: #ffffff;
+  --accent-2: #7a4a12;
+  --accent-2-soft: #f4e9d8;
+  --warn: #8a5a11;
+  --warn-soft: #fbf0db;
+  --danger: #a33b32;
+  --danger-soft: #fbe8e4;
+  --shadow: 0 22px 60px rgba(18, 45, 28, .14);
+  --shadow-soft: 0 4px 18px rgba(18, 45, 28, .07);
+  --glow-1: rgba(31, 122, 85, .14);
+  --glow-2: rgba(122, 74, 18, .08);
+  --panel-gradient: linear-gradient(180deg, #ffffff, #f9fdf8);
+}
+:root[data-theme="dark"][data-palette="forest"] {
+  --paper: #07130d;
+  --paper-2: #0a1c13;
+  --surface: #0e2419;
+  --surface-2: #133022;
+  --surface-3: #1a3d2b;
+  --surface-glass: rgba(9, 25, 17, .78);
+  --ink: #e6f5ea;
+  --ink-soft: #bfd8c7;
+  --muted: #94b3a0;
+  --line: #244432;
+  --line-strong: #356349;
+  --accent: #67d39f;
+  --accent-strong: #9be9bf;
+  --accent-soft: rgba(103, 211, 159, .14);
+  --accent-contrast: #06170e;
+  --accent-2: #e3cd76;
+  --accent-2-soft: rgba(227, 205, 118, .12);
+  --warn: #f0be73;
+  --warn-soft: rgba(240, 190, 115, .10);
+  --danger: #ff9292;
+  --danger-soft: rgba(255, 146, 146, .10);
+  --shadow: 0 26px 80px rgba(0, 0, 0, .46);
+  --shadow-soft: 0 8px 26px rgba(0, 0, 0, .25);
+  --glow-1: rgba(52, 160, 110, .28);
+  --glow-2: rgba(160, 180, 70, .12);
+  --panel-gradient: linear-gradient(180deg, #133024, #0c1f16);
+}
+
+:root[data-theme="light"][data-palette="blossom"] {
+  --paper: #f8eff4;
+  --paper-2: #f2e2eb;
+  --surface: #ffffff;
+  --surface-2: #fbf4f8;
+  --surface-3: #f3e2ec;
+  --surface-glass: rgba(255, 255, 255, .78);
+  --ink: #2a1524;
+  --ink-soft: #4d3344;
+  --muted: #735468;
+  --line: #edd6e2;
+  --line-strong: #d7b3c7;
+  --accent: #b83d7a;
+  --accent-strong: #932a5e;
+  --accent-soft: #fbe4ef;
+  --accent-contrast: #ffffff;
+  --accent-2: #6240a0;
+  --accent-2-soft: #efe8fa;
+  --warn: #8a5a11;
+  --warn-soft: #fbf0db;
+  --danger: #a33b32;
+  --danger-soft: #fbe8e4;
+  --shadow: 0 22px 60px rgba(70, 20, 50, .13);
+  --shadow-soft: 0 4px 18px rgba(70, 20, 50, .07);
+  --glow-1: rgba(184, 61, 122, .14);
+  --glow-2: rgba(98, 64, 160, .09);
+  --panel-gradient: linear-gradient(180deg, #ffffff, #fffafd);
+}
+:root[data-theme="dark"][data-palette="blossom"] {
+  --paper: #160a12;
+  --paper-2: #21101b;
+  --surface: #291421;
+  --surface-2: #341a2a;
+  --surface-3: #402136;
+  --surface-glass: rgba(25, 11, 20, .80);
+  --ink: #f9e9f2;
+  --ink-soft: #dfc4d4;
+  --muted: #b795aa;
+  --line: #4a293d;
+  --line-strong: #6e3f5b;
+  --accent: #f28bb9;
+  --accent-strong: #ffb3d3;
+  --accent-soft: rgba(242, 139, 185, .15);
+  --accent-contrast: #2a0a1a;
+  --accent-2: #c3a6ff;
+  --accent-2-soft: rgba(195, 166, 255, .13);
+  --warn: #f2b96b;
+  --warn-soft: rgba(242, 185, 107, .10);
+  --danger: #ff9a9a;
+  --danger-soft: rgba(255, 154, 154, .10);
+  --shadow: 0 26px 80px rgba(0, 0, 0, .46);
+  --shadow-soft: 0 8px 26px rgba(0, 0, 0, .26);
+  --glow-1: rgba(200, 70, 130, .30);
+  --glow-2: rgba(140, 100, 220, .14);
+  --panel-gradient: linear-gradient(180deg, #331728, #22101b);
+}
+
+:root[data-theme="light"][data-palette="sunset"] {
+  --paper: #fbf1e6;
+  --paper-2: #f6e5d3;
+  --surface: #ffffff;
+  --surface-2: #fdf6ef;
+  --surface-3: #f8e7d8;
+  --surface-glass: rgba(255, 255, 255, .76);
+  --ink: #2b1a12;
+  --ink-soft: #51382b;
+  --muted: #755b4c;
+  --line: #eed8c6;
+  --line-strong: #d8b89e;
+  --accent: #b95018;
+  --accent-strong: #923b0d;
+  --accent-soft: #fde9d8;
+  --accent-contrast: #ffffff;
+  --accent-2: #9c3859;
+  --accent-2-soft: #fae3e9;
+  --warn: #8a5a11;
+  --warn-soft: #fbf0db;
+  --danger: #a33b32;
+  --danger-soft: #fbe8e4;
+  --shadow: 0 22px 60px rgba(70, 35, 15, .14);
+  --shadow-soft: 0 4px 18px rgba(70, 35, 15, .07);
+  --glow-1: rgba(185, 80, 24, .14);
+  --glow-2: rgba(156, 56, 89, .08);
+  --panel-gradient: linear-gradient(180deg, #ffffff, #fffbf7);
+}
+:root[data-theme="dark"][data-palette="sunset"] {
+  --paper: #160d07;
+  --paper-2: #21140b;
+  --surface: #2a1a10;
+  --surface-2: #362215;
+  --surface-3: #432b1b;
+  --surface-glass: rgba(25, 14, 8, .80);
+  --ink: #fbeadf;
+  --ink-soft: #e4c8b6;
+  --muted: #bb9c88;
+  --line: #4c3121;
+  --line-strong: #714a33;
+  --accent: #ff9c5c;
+  --accent-strong: #ffbe8f;
+  --accent-soft: rgba(255, 156, 92, .15);
+  --accent-contrast: #2b1004;
+  --accent-2: #ff8aa0;
+  --accent-2-soft: rgba(255, 138, 160, .12);
+  --warn: #f2b96b;
+  --warn-soft: rgba(242, 185, 107, .10);
+  --danger: #ff9292;
+  --danger-soft: rgba(255, 146, 146, .10);
+  --shadow: 0 26px 80px rgba(0, 0, 0, .46);
+  --shadow-soft: 0 8px 26px rgba(0, 0, 0, .25);
+  --glow-1: rgba(230, 110, 45, .30);
+  --glow-2: rgba(220, 90, 120, .13);
+  --panel-gradient: linear-gradient(180deg, #341f13, #22140b);
+}
+
+:root[data-theme="light"][data-palette="ocean"] {
+  --paper: #e9f4f7;
+  --paper-2: #ddecf1;
+  --surface: #ffffff;
+  --surface-2: #f1f9fb;
+  --surface-3: #dfeef3;
+  --surface-glass: rgba(255, 255, 255, .76);
+  --ink: #0c2230;
+  --ink-soft: #2b4757;
+  --muted: #4f6978;
+  --line: #cfe1e8;
+  --line-strong: #a9c7d3;
+  --accent: #0e7a97;
+  --accent-strong: #075c74;
+  --accent-soft: #dcf1f7;
+  --accent-contrast: #ffffff;
+  --accent-2: #3a5fb8;
+  --accent-2-soft: #e3eafb;
+  --warn: #8a5a11;
+  --warn-soft: #fbf0db;
+  --danger: #a33b32;
+  --danger-soft: #fbe8e4;
+  --shadow: 0 22px 60px rgba(10, 40, 55, .13);
+  --shadow-soft: 0 4px 18px rgba(10, 40, 55, .07);
+  --glow-1: rgba(14, 122, 151, .14);
+  --glow-2: rgba(58, 95, 184, .08);
+  --panel-gradient: linear-gradient(180deg, #ffffff, #f8fcfd);
+}
+:root[data-theme="dark"][data-palette="ocean"] {
+  --paper: #04121a;
+  --paper-2: #071c27;
+  --surface: #0a2533;
+  --surface-2: #0e303f;
+  --surface-3: #143c4e;
+  --surface-glass: rgba(5, 20, 28, .80);
+  --ink: #e3f4fa;
+  --ink-soft: #b8d8e4;
+  --muted: #8db2c1;
+  --line: #1e4354;
+  --line-strong: #2d5e74;
+  --accent: #55c6e6;
+  --accent-strong: #8ce0f8;
+  --accent-soft: rgba(85, 198, 230, .15);
+  --accent-contrast: #04202b;
+  --accent-2: #7fa9ff;
+  --accent-2-soft: rgba(127, 169, 255, .12);
+  --warn: #f2b96b;
+  --warn-soft: rgba(242, 185, 107, .10);
+  --danger: #ff9292;
+  --danger-soft: rgba(255, 146, 146, .10);
+  --shadow: 0 26px 80px rgba(0, 0, 0, .46);
+  --shadow-soft: 0 8px 26px rgba(0, 0, 0, .25);
+  --glow-1: rgba(40, 150, 190, .30);
+  --glow-2: rgba(80, 120, 230, .14);
+  --panel-gradient: linear-gradient(180deg, #0f3141, #08202c);
 }
 
 * { box-sizing: border-box; }
@@ -1177,6 +1420,249 @@ html.intro-active { overflow: hidden; }
 .intro-dialog.show-sub .intro-sub { opacity: 1; transform: none; }
 .intro-dialog.is-leaving .intro-stage { opacity: 0; transform: translateY(-14px) scale(1.01); }
 
+/* ---- Palette pack, drag-and-drop, reviews, attempts and insight charts ---- */
+.palette-label { display: block; margin-top: 14px; }
+.palette-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 7px; }
+.palette-option {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font-size: .73rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color .18s var(--ease), background .18s var(--ease), color .18s var(--ease), transform .18s var(--ease-out), box-shadow .18s var(--ease);
+}
+.palette-option:hover { border-color: var(--line-strong); color: var(--ink); transform: translateY(-1px); }
+.palette-option[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--accent-strong);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.palette-option:active { transform: scale(.97); }
+.palette-chip { display: inline-flex; width: 42px; height: 22px; overflow: hidden; border-radius: 999px; border: 1px solid rgba(0, 0, 0, .16); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
+.palette-chip .chip-a, .palette-chip .chip-b { flex: 1 1 50%; }
+.palette-chip .chip-a { background: var(--chip-a, #eef3fa); }
+.palette-chip .chip-b { background: var(--chip-b, #2457d6); }
+.palette-option[data-palette="slate"] { --chip-a: #eef3fa; --chip-b: #2457d6; }
+.palette-option[data-palette="forest"] { --chip-a: #e7f0e7; --chip-b: #1f7a55; }
+.palette-option[data-palette="blossom"] { --chip-a: #f8e9f1; --chip-b: #b83d7a; }
+.palette-option[data-palette="sunset"] { --chip-a: #fbead9; --chip-b: #b95018; }
+.palette-option[data-palette="ocean"] { --chip-a: #e2f1f5; --chip-b: #0e7a97; }
+.palette-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.drag-handle, .drag-spacer { flex: 0 0 auto; width: 12px; height: 28px; }
+.drag-handle {
+  border-radius: 5px;
+  background-image: radial-gradient(circle, currentColor 1.15px, transparent 1.35px);
+  background-size: 6px 6px;
+  background-position: center;
+  color: var(--muted);
+  opacity: .7;
+  cursor: grab;
+  touch-action: none;
+  transition: color .16s var(--ease), background-color .16s var(--ease), opacity .16s var(--ease);
+}
+.drag-handle:hover { color: var(--accent); background-color: var(--accent-soft); opacity: 1; }
+.plan-session.is-drag-source { opacity: .45; }
+.plan-move-btn { flex: 0 0 auto; }
+body.is-dragging-session { user-select: none; }
+body.is-dragging-session * { cursor: grabbing !important; }
+.plan-day.drop-available { border-color: color-mix(in srgb, var(--accent) 32%, var(--line)); }
+.plan-day.is-drop-target {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.plan-day.is-drop-invalid { border-color: var(--danger); background: var(--danger-soft); }
+.drop-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  border-top: 1px dashed color-mix(in srgb, var(--accent) 48%, var(--line));
+  background: color-mix(in srgb, var(--accent-soft) 58%, transparent);
+  color: var(--ink-soft);
+  font-size: .8rem;
+  animation: rise-in .2s var(--ease-out) both;
+}
+.drop-preview strong { color: var(--accent-strong); }
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 120;
+  display: grid;
+  gap: 2px;
+  max-width: 230px;
+  padding: 8px 11px;
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  will-change: transform;
+}
+.drag-ghost strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .84rem; }
+.drag-ghost span { color: var(--muted); font-size: .74rem; }
+
+.move-session-summary {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.move-session-summary strong { font-family: var(--font-display); font-size: 1rem; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.move-session-summary span { color: var(--muted); font-size: .79rem; line-height: 1.45; }
+.move-preview {
+  margin: 13px 0 0;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: .82rem;
+  line-height: 1.4;
+}
+.move-preview:empty { display: none; }
+
+.field > label.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--ink-soft);
+  font-size: .86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.check-row input[type="checkbox"] { flex: 0 0 auto; width: 17px; height: 17px; margin-top: 2px; accent-color: var(--accent); }
+.check-row strong { display: block; font-weight: 650; }
+.check-row .hint { display: block; margin-top: 2px; color: var(--muted); font-size: .76rem; font-weight: 400; line-height: 1.4; }
+.review-fields {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+}
+.review-grid { gap: 11px; }
+.review-fields .hint { display: block; margin-top: 2px; color: var(--muted); font-size: .74rem; }
+
+.attempts-panel { margin-top: 18px; }
+.attempt-row { align-items: flex-start; }
+.attempt-row .exam-date { margin-top: 2px; }
+.attempt-notes {
+  margin: 5px 0 0;
+  color: var(--ink-soft);
+  font-size: .8rem;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.insights-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.insights-toolbar .field-label { display: block; margin-bottom: 5px; }
+.insights-toolbar .hint { margin: 0; max-width: 48ch; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+.insights-panel { margin-bottom: 18px; }
+.insights-charts .panel { margin-top: 0; }
+
+.chart-bars {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 186px;
+  padding: 4px 2px 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.chart-col {
+  flex: 1 1 0;
+  min-width: 42px;
+  display: grid;
+  grid-template-rows: 17px 138px auto;
+  justify-items: center;
+  gap: 5px;
+}
+.chart-value { color: var(--ink-soft); font-size: .66rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chart-track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  max-width: 34px;
+  height: 138px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 65%, transparent);
+}
+.chart-fill {
+  width: 100%;
+  height: calc(var(--h, 0) * 100%);
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  transition: height .35s var(--ease-out);
+}
+.chart-col.is-zero .chart-fill { height: 2px; background: var(--line-strong); }
+.chart-bars-papers .chart-fill { background: linear-gradient(180deg, var(--accent-2), var(--accent)); }
+.chart-bars-papers .chart-col.is-zero .chart-fill { background: var(--line-strong); }
+.chart-label { color: var(--muted); font-size: .67rem; line-height: 1.15; text-align: center; white-space: nowrap; }
+
+.stack-bar {
+  display: flex;
+  width: 100%;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.stack-seg { flex: 0 0 auto; width: calc(var(--w, 0) * 100%); min-width: 3px; }
+.legend-list { display: grid; gap: 8px; margin: 13px 0 0; padding: 0; list-style: none; }
+.legend-list li { display: flex; align-items: center; gap: 8px; font-size: .82rem; }
+.legend-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14);
+  vertical-align: baseline;
+}
+.legend-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--ink-soft); font-weight: 600; }
+.legend-meta { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.chart-details { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.chart-details summary { width: fit-content; color: var(--ink-soft); font-size: .8rem; font-weight: 650; cursor: pointer; border-radius: 6px; }
+.chart-details summary:hover { color: var(--accent-strong); }
+.chart-details[open] summary { margin-bottom: 8px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+.data-table th, .data-table td { padding: 7px 10px; border-top: 1px solid var(--line); text-align: left; font-variant-numeric: tabular-nums; }
+.data-table thead th { border-top: 0; background: var(--surface-2); color: var(--muted); font-size: .69rem; letter-spacing: .05em; text-transform: uppercase; }
+.data-table tbody th { color: var(--ink-soft); font-weight: 620; white-space: nowrap; }
+.data-table tbody th .legend-dot { margin-right: 6px; }
+.data-table td { color: var(--ink-soft); }
+.chart-empty { padding: 10px 0 6px; }
+
 @media (max-width: 980px) {
   .shell { grid-template-columns: 210px minmax(0, 1fr); }
   .rail { padding-inline: 14px; }
@@ -1214,9 +1700,12 @@ html.intro-active { overflow: hidden; }
   .override-form { grid-template-columns: 1fr 1fr; }
   .override-form .field:first-child { grid-column: 1 / -1; }
   .avail-row { grid-template-columns: 74px minmax(0, 1fr); gap: 8px; }
-  .plan-session { align-items: flex-start; flex-wrap: wrap; gap: 6px 10px; }
-  .plan-time { flex-basis: 100%; }
-  .plan-session .dot { margin-top: 6px; }
+  .plan-session { align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+  .plan-time { flex: 0 0 auto; }
+  .plan-session .dot { margin-top: 0; }
+  .plan-session-main { flex: 1 1 130px; }
+  .plan-move-btn { margin-left: auto; }
+  .drop-preview { padding: 8px 12px; }
   .today-progress { grid-template-columns: 1fr; gap: 8px; }
   .today-session { flex-wrap: wrap; align-items: flex-start; }
   .today-session-end { width: 100%; justify-content: space-between; padding-left: 0; }
@@ -1260,6 +1749,12 @@ html.intro-active { overflow: hidden; }
   .account-chip .sync-dot { position: absolute; margin: -24px 0 0 24px; }
   .account-chip { position: relative; }
   .merge-summary { grid-template-columns: 1fr; }
+  .palette-options { gap: 6px; }
+  .palette-option { padding: 7px 2px 6px; font-size: .68rem; }
+  .palette-chip { width: 34px; height: 19px; }
+  .insights-toolbar { align-items: flex-start; }
+  .chart-col { min-width: 38px; }
+  .chart-bars { gap: 5px; }
 }
 @media (max-width: 430px) {
   .topbar-actions .btn .btn-label { display: none; }
@@ -1479,7 +1974,7 @@ html.intro-active { overflow: hidden; }
         <div class="page-head">
           <div>
             <h2>A plan that works backwards from your exams</h2>
-            <p>The scheduler protects the days before each exam, places pending reviews first and spreads weaker topics across the next 14 days.</p>
+            <p>The scheduler protects the days before each exam, places pending reviews first and spreads weaker topics across the next <span id="plan-lead-days">14</span> days.</p>
           </div>
           <div class="page-head-actions">
             <button class="btn primary" type="button" id="plan-build-btn" data-action="build-plan">Build plan</button>
@@ -1582,7 +2077,10 @@ html.intro-active { overflow: hidden; }
           <div class="panel-head">
             <div><h2 id="plan-preview-heading">Day-by-day preview</h2><p class="panel-sub" id="plan-meta"></p></div>
           </div>
-          <div class="panel-body"><div class="plan-day-list" id="plan-days"></div></div>
+          <div class="panel-body">
+            <p class="hint plan-move-hint" id="plan-move-hint">Drag a planned session by its handle to move it to another day, or use Move for an exact date and time. Logged and skipped sessions stay where they are.</p>
+            <div class="plan-day-list" id="plan-days"></div>
+          </div>
         </section>
       </section>
 
@@ -1616,22 +2114,60 @@ html.intro-active { overflow: hidden; }
       <section class="page" data-page="exams" aria-labelledby="page-title" hidden>
         <div class="page-head">
           <div>
-            <h2>Your exam timeline</h2>
-            <p>Mocks, final papers and coursework deadlines in one timeline. Patterns and past-paper logs come next.</p>
+            <h2>Exams &amp; past papers</h2>
+            <p>Mocks, final papers and coursework deadlines in one timeline, plus a log of past-paper attempts, scores and reflection notes.</p>
           </div>
-          <div class="page-head-actions"><button class="btn primary" type="button" data-action="add-event">Add exam or deadline</button></div>
+          <div class="page-head-actions">
+            <button class="btn" type="button" data-action="add-attempt">Add past paper</button>
+            <button class="btn primary" type="button" data-action="add-event">Add exam or deadline</button>
+          </div>
         </div>
-        <div class="panel"><div class="panel-body flush" id="exams-list"></div></div>
+        <section class="panel" aria-labelledby="exam-timeline-heading">
+          <div class="panel-head"><h2 id="exam-timeline-heading">Exam timeline</h2></div>
+          <div class="panel-body flush" id="exams-list"></div>
+        </section>
+        <section class="panel attempts-panel" aria-labelledby="attempts-heading">
+          <div class="panel-head">
+            <div><h2 id="attempts-heading">Past papers</h2><p class="panel-sub" id="attempts-summary">No past-paper attempts yet.</p></div>
+            <button class="btn small" type="button" data-action="add-attempt">Add attempt</button>
+          </div>
+          <div class="panel-body flush" id="attempts-list"></div>
+        </section>
       </section>
 
       <section class="page" data-page="insights" aria-labelledby="page-title" hidden>
         <div class="page-head">
           <div>
             <h2>The evidence so far</h2>
-            <p>A calm view of study time and confidence. No streaks, no guilt, no invented scores.</p>
+            <p>A calm view of study time, subject balance and past-paper scores. No streaks, no guilt, no invented grades.</p>
           </div>
         </div>
+        <div class="insights-toolbar">
+          <div>
+            <span class="field-label" id="insight-range-label">Period</span>
+            <div class="segmented" role="group" aria-labelledby="insight-range-label" id="insight-range">
+              <button type="button" data-insight-range="4w" aria-pressed="true">4 weeks</button>
+              <button type="button" data-insight-range="12w" aria-pressed="false">12 weeks</button>
+              <button type="button" data-insight-range="all" aria-pressed="false">All time</button>
+            </div>
+          </div>
+          <p class="hint" id="insight-range-note">Weekly study time, subject balance and past-paper scores for the selected period.</p>
+        </div>
         <div class="stat-grid" id="insight-stats"></div>
+        <section class="panel insights-panel" aria-labelledby="trend-heading">
+          <div class="panel-head"><div><h2 id="trend-heading">Study trend</h2><p class="panel-sub" id="trend-summary"></p></div></div>
+          <div class="panel-body" id="trend-chart"></div>
+        </section>
+        <div class="two-col insights-charts">
+          <section class="panel" aria-labelledby="subject-chart-heading">
+            <div class="panel-head"><div><h2 id="subject-chart-heading">Subject balance</h2><p class="panel-sub" id="subject-chart-summary"></p></div></div>
+            <div class="panel-body" id="subject-chart"></div>
+          </section>
+          <section class="panel" aria-labelledby="paper-chart-heading">
+            <div class="panel-head"><div><h2 id="paper-chart-heading">Past-paper scores</h2><p class="panel-sub" id="paper-chart-summary"></p></div></div>
+            <div class="panel-body" id="paper-chart"></div>
+          </section>
+        </div>
         <div class="two-col">
           <section class="panel" aria-labelledby="confidence-heading">
             <div class="panel-head"><h2 id="confidence-heading">Confidence spread</h2></div>
@@ -1672,7 +2208,30 @@ html.intro-active { overflow: hidden; }
                 <button type="button" data-action="set-theme" data-theme-choice="dark" aria-pressed="false">Dark</button>
                 <button type="button" data-action="set-theme" data-theme-choice="system" aria-pressed="false">System</button>
               </div>
-              <p class="hint" style="margin-top:9px">Dark mode uses navy surfaces and a cool blue accent. System follows your device setting.</p>
+              <span class="field-label palette-label" id="palette-label">Colour palette</span>
+              <div class="palette-options" role="group" aria-labelledby="palette-label">
+                <button class="palette-option" type="button" data-action="set-palette" data-palette="slate" aria-pressed="true">
+                  <span class="palette-chip" aria-hidden="true"><span class="chip-a"></span><span class="chip-b"></span></span>
+                  <span class="palette-name">Slate</span>
+                </button>
+                <button class="palette-option" type="button" data-action="set-palette" data-palette="forest" aria-pressed="false">
+                  <span class="palette-chip" aria-hidden="true"><span class="chip-a"></span><span class="chip-b"></span></span>
+                  <span class="palette-name">Forest</span>
+                </button>
+                <button class="palette-option" type="button" data-action="set-palette" data-palette="blossom" aria-pressed="false">
+                  <span class="palette-chip" aria-hidden="true"><span class="chip-a"></span><span class="chip-b"></span></span>
+                  <span class="palette-name">Blossom</span>
+                </button>
+                <button class="palette-option" type="button" data-action="set-palette" data-palette="sunset" aria-pressed="false">
+                  <span class="palette-chip" aria-hidden="true"><span class="chip-a"></span><span class="chip-b"></span></span>
+                  <span class="palette-name">Sunset</span>
+                </button>
+                <button class="palette-option" type="button" data-action="set-palette" data-palette="ocean" aria-pressed="false">
+                  <span class="palette-chip" aria-hidden="true"><span class="chip-a"></span><span class="chip-b"></span></span>
+                  <span class="palette-name">Ocean</span>
+                </button>
+              </div>
+              <p class="hint" style="margin-top:9px">Dark mode uses deep surfaces and luminous accents. System follows your device setting. Palettes recolour the app independently of light or dark.</p>
             </div>
           </section>
           <section class="panel" aria-labelledby="study-heading">
@@ -1708,6 +2267,14 @@ html.intro-active { overflow: hidden; }
                     <label for="weekendTarget">Weekend target</label>
                     <input type="number" id="weekendTarget" name="weekendTarget" min="30" max="600" step="15" inputmode="numeric">
                     <span class="hint">Minutes per day</span>
+                  </div>
+                  <div class="field">
+                    <label for="horizonDays">Plan length</label>
+                    <select id="horizonDays" name="horizonDays">
+                      <option value="14">14 days</option>
+                      <option value="30">30 days</option>
+                    </select>
+                    <span class="hint">How far ahead a plan schedules</span>
                   </div>
                 </div>
                 <p class="field error" id="study-error" role="alert"></p>
@@ -1802,6 +2369,33 @@ html.intro-active { overflow: hidden; }
             <button type="button" data-confidence="1" aria-pressed="false">Shaky</button>
             <button type="button" data-confidence="2" aria-pressed="false">Getting there</button>
             <button type="button" data-confidence="3" aria-pressed="false">Solid</button>
+          </div>
+        </div>
+        <div class="field span-2 review-toggle-field">
+          <label class="check-row" for="topic-review-enabled">
+            <input type="checkbox" id="topic-review-enabled" name="reviewEnabled">
+            <span><strong>Schedule spaced reviews</strong><span class="hint">Short review sessions are placed ahead of new study once this topic has a study log or an anchor date.</span></span>
+          </label>
+        </div>
+        <div class="field span-2 review-fields" id="topic-review-fields">
+          <div class="form-grid review-grid">
+            <div class="field">
+              <label for="topic-review-gaps">Review gaps (days)</label>
+              <input id="topic-review-gaps" name="reviewGaps" type="text" inputmode="numeric" autocomplete="off" placeholder="1, 3, 7" aria-describedby="topic-review-gaps-error">
+              <span class="hint">Up to five gaps between 1 and 60 days.</span>
+              <span class="error" id="topic-review-gaps-error"></span>
+            </div>
+            <div class="field">
+              <label for="topic-review-minutes">Review length (minutes)</label>
+              <input id="topic-review-minutes" name="reviewMinutes" type="number" min="5" max="120" step="1" inputmode="numeric" value="20" aria-describedby="topic-review-minutes-error">
+              <span class="error" id="topic-review-minutes-error"></span>
+            </div>
+            <div class="field">
+              <label for="topic-review-anchor">Anchor date <span class="hint">(optional)</span></label>
+              <input id="topic-review-anchor" name="reviewAnchor" type="date" aria-describedby="topic-review-anchor-error">
+              <span class="hint">Leave blank to start after the first study log.</span>
+              <span class="error" id="topic-review-anchor-error"></span>
+            </div>
           </div>
         </div>
       </div>
@@ -1935,6 +2529,93 @@ html.intro-active { overflow: hidden; }
       <div class="form-actions">
         <button class="btn" type="button" data-close="log-dialog">Cancel</button>
         <button class="btn primary" type="submit" id="log-submit">Save session</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="move-dialog" aria-labelledby="move-dialog-title" aria-describedby="move-dialog-sub">
+  <div class="dialog-head">
+    <div><h2 id="move-dialog-title">Move session</h2><p id="move-dialog-sub">Pick a day and a valid start time inside your plan window.</p></div>
+    <button class="dialog-close" type="button" data-close="move-dialog" aria-label="Close">×</button>
+  </div>
+  <div class="dialog-body">
+    <form id="move-form" novalidate>
+      <p class="move-session-summary" id="move-session-summary"></p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="move-date">Day</label>
+          <select id="move-date" name="date" aria-describedby="move-error"></select>
+        </div>
+        <div class="field">
+          <label for="move-start">Start time</label>
+          <select id="move-start" name="start" aria-describedby="move-error"></select>
+        </div>
+        <div class="field span-2">
+          <p class="field error" id="move-error" role="alert"></p>
+        </div>
+      </div>
+      <p class="move-preview" id="move-preview" aria-live="polite"></p>
+      <div class="form-actions">
+        <button class="btn" type="button" data-close="move-dialog">Cancel</button>
+        <button class="btn primary" type="submit" id="move-submit">Move session</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="attempt-dialog" aria-labelledby="attempt-dialog-title" aria-describedby="attempt-dialog-sub">
+  <div class="dialog-head">
+    <div><h2 id="attempt-dialog-title">Add past-paper attempt</h2><p id="attempt-dialog-sub">Record the paper, your score if known, and what to change next time.</p></div>
+    <button class="dialog-close" type="button" data-close="attempt-dialog" aria-label="Close">×</button>
+  </div>
+  <div class="dialog-body">
+    <form id="attempt-form" novalidate>
+      <p class="field error" id="attempt-error" role="alert"></p>
+      <div class="form-grid">
+        <div class="field span-2">
+          <label for="attempt-paper">Paper or title</label>
+          <input id="attempt-paper" name="paper" type="text" maxlength="120" autocomplete="off" placeholder="e.g. Paper 2 — Organic chemistry" aria-describedby="attempt-paper-error">
+          <span class="error" id="attempt-paper-error"></span>
+        </div>
+        <div class="field">
+          <label for="attempt-subject">Subject <span class="hint">(optional)</span></label>
+          <select id="attempt-subject" name="subjectId"></select>
+        </div>
+        <div class="field">
+          <label for="attempt-date">Date sat</label>
+          <input id="attempt-date" name="date" type="date" aria-describedby="attempt-date-error">
+          <span class="error" id="attempt-date-error"></span>
+        </div>
+        <div class="field">
+          <label for="attempt-minutes">Time taken (minutes) <span class="hint">(optional)</span></label>
+          <input id="attempt-minutes" name="minutes" type="number" min="1" max="600" step="1" inputmode="numeric" aria-describedby="attempt-minutes-error">
+          <span class="error" id="attempt-minutes-error"></span>
+        </div>
+        <div class="field">
+          <label for="attempt-grade">Grade <span class="hint">(optional)</span></label>
+          <input id="attempt-grade" name="grade" type="text" maxlength="20" autocomplete="off" placeholder="e.g. A, 7, Merit" aria-describedby="attempt-grade-error">
+          <span class="error" id="attempt-grade-error"></span>
+        </div>
+        <div class="field">
+          <label for="attempt-score">Score <span class="hint">(optional)</span></label>
+          <input id="attempt-score" name="score" type="number" min="0" step="1" inputmode="numeric" aria-describedby="attempt-score-error">
+          <span class="error" id="attempt-score-error"></span>
+        </div>
+        <div class="field">
+          <label for="attempt-max">Out of <span class="hint">(optional)</span></label>
+          <input id="attempt-max" name="maxScore" type="number" min="1" step="1" inputmode="numeric" aria-describedby="attempt-score-error">
+          <span class="error" id="attempt-score-error"></span>
+        </div>
+        <div class="field span-2">
+          <label for="attempt-notes">Reflection notes <span class="hint">(optional)</span></label>
+          <textarea id="attempt-notes" name="notes" rows="3" maxlength="400" placeholder="What went well? Which topics cost marks? What will you drill before the next paper?" aria-describedby="attempt-notes-error"></textarea>
+          <span class="error" id="attempt-notes-error"></span>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="button" data-close="attempt-dialog">Cancel</button>
+        <button class="btn primary" type="submit" id="attempt-submit">Add attempt</button>
       </div>
     </form>
   </div>
@@ -2410,9 +3091,11 @@ html.intro-active { overflow: hidden; }
     maxSession: 60,
     breakMinutes: 10,
     weekdayTarget: 120,
-    weekendTarget: 180
+    weekendTarget: 180,
+    horizonDays: 14
   };
   const DEFAULT_REVIEW = { enabled: false, gaps: [1, 3, 7], minutes: 20, anchor: null };
+  const PALETTES = ['slate', 'forest', 'blossom', 'sunset', 'ocean'];
   const LOG_MODES = ['study', 'review', 'past-paper', 'class', 'other'];
   const LIMITS = {
     subjects: 50,
@@ -2436,7 +3119,13 @@ html.intro-active { overflow: hidden; }
   }
 
   function nowIso(now) {
-    return (now || new Date()).toISOString();
+    if (typeof now === 'string' && now.trim()) {
+      const parsed = new Date(now);
+      if (!isNaN(parsed.getTime())) return parsed.toISOString();
+    }
+    if (now instanceof Date && !isNaN(now.getTime())) return now.toISOString();
+    if (typeof now === 'number' && Number.isFinite(now)) return new Date(now).toISOString();
+    return new Date().toISOString();
   }
 
   function createState(now) {
@@ -2450,6 +3139,7 @@ html.intro-active { overflow: hidden; }
       settings: {
         study: Object.assign({}, DEFAULT_STUDY),
         appearance: 'system',
+        palette: 'slate',
         onboarded: false
       },
       subjects: [],
@@ -2568,7 +3258,8 @@ html.intro-active { overflow: hidden; }
       maxSession: intIn(v.maxSession, 20, 180, DEFAULT_STUDY.maxSession),
       breakMinutes: intIn(v.breakMinutes, 0, 60, DEFAULT_STUDY.breakMinutes),
       weekdayTarget: intIn(v.weekdayTarget, 30, 480, DEFAULT_STUDY.weekdayTarget),
-      weekendTarget: intIn(v.weekendTarget, 30, 600, DEFAULT_STUDY.weekendTarget)
+      weekendTarget: intIn(v.weekendTarget, 30, 600, DEFAULT_STUDY.weekendTarget),
+      horizonDays: Number(v.horizonDays) === 30 ? 30 : 14
     };
   }
 
@@ -2579,6 +3270,7 @@ html.intro-active { overflow: hidden; }
     return {
       study,
       appearance: ['system', 'light', 'dark'].includes(v.appearance) ? v.appearance : 'system',
+      palette: PALETTES.includes(v.palette) ? v.palette : 'slate',
       onboarded: !!v.onboarded
     };
   }
@@ -2701,19 +3393,24 @@ html.intro-active { overflow: hidden; }
       if (seen.has(id)) id = U.uid('att');
       seen.add(id);
       const subjectId = cleanText(item.subjectId, 60);
-      const score = item.score == null ? null : numberOr(item.score, null);
-      const maxScore = item.maxScore == null ? null : numberOr(item.maxScore, null);
+      const rawScore = item.score == null || item.score === '' ? NaN : Number(item.score);
+      const rawMax = item.maxScore == null || item.maxScore === '' ? NaN : Number(item.maxScore);
+      const hasScores = Number.isInteger(rawScore) && Number.isInteger(rawMax) && rawScore >= 0 && rawMax >= 1 && rawScore <= rawMax;
+      const rawMinutes = item.minutes == null || item.minutes === '' ? NaN : Number(item.minutes);
+      const minutes = Number.isInteger(rawMinutes) && rawMinutes >= 1 && rawMinutes <= 600 ? rawMinutes : null;
+      const createdAt = cleanText(item.createdAt, 40) || stamp;
       return {
         id,
         subjectId: subjectIds.has(subjectId) ? subjectId : null,
         date: item.date,
-        paper: cleanText(item.paper, 60),
-        minutes: item.minutes == null ? null : intIn(item.minutes, 0, 600, 0),
-        score: score != null && score >= 0 ? score : null,
-        maxScore: maxScore != null && maxScore > 0 ? maxScore : null,
-        grade: cleanText(item.grade, 10),
+        paper: cleanText(item.paper, 120),
+        minutes,
+        score: hasScores ? rawScore : null,
+        maxScore: hasScores ? rawMax : null,
+        grade: cleanText(item.grade, 20),
         notes: cleanText(item.notes, 400),
-        createdAt: cleanText(item.createdAt, 40) || stamp
+        createdAt,
+        updatedAt: cleanText(item.updatedAt, 40) || createdAt
       };
     }).filter(Boolean).sort(U.byDate);
   }
@@ -2738,9 +3435,147 @@ html.intro-active { overflow: hidden; }
         status,
         completedOn: U.isDateKey(item.completedOn) ? item.completedOn : U.isDateKey(item.doneDate) ? item.doneDate : null,
         logId: cleanText(item.logId, 60) || null,
+        cycle: intIn(item.cycle, 1, 9999, 1),
         createdAt: cleanText(item.createdAt, 40) || stamp
       };
     }).filter(Boolean).sort((a, b) => a.due.localeCompare(b.due));
+  }
+
+  function parseReviewGaps(value) {
+    const parts = Array.isArray(value)
+      ? value.map(part => String(part).trim()).filter(Boolean)
+      : String(value == null ? '' : value).split(/[\s,]+/).filter(Boolean);
+    if (!parts.length) return { ok: false, error: 'Enter at least one gap in days, for example 1, 3, 7.' };
+    if (parts.length > 5) return { ok: false, error: 'Use up to five review gaps.' };
+    const gaps = [];
+    for (let i = 0; i < parts.length; i += 1) {
+      if (!/^\d+$/.test(parts[i])) return { ok: false, error: 'Use whole numbers of days, separated by commas.' };
+      const days = Number(parts[i]);
+      if (!(days >= 1 && days <= 60)) return { ok: false, error: 'Each review gap must be between 1 and 60 days.' };
+      gaps.push(days);
+    }
+    return { ok: true, gaps };
+  }
+
+  function sortReviews(state) {
+    if (!state || !Array.isArray(state.reviews)) return;
+    state.reviews.sort((a, b) => String(a.due).localeCompare(String(b.due)) || String(a.id).localeCompare(String(b.id)));
+  }
+
+  function createReviewRecord(topicId, cycle, index, gaps, baseDate, options) {
+    const gap = gaps[index];
+    return {
+      id: U.uid('rev'),
+      topicId,
+      due: U.addDays(baseDate, gap),
+      intervalIndex: index,
+      intervalDays: gap,
+      status: 'pending',
+      completedOn: null,
+      logId: null,
+      cycle,
+      createdAt: nowIso(options && options.now)
+    };
+  }
+
+  // Creates the next pending review for a topic when it is safe to do so.
+  // First cycle: starts from the optional anchor, otherwise from the first study log.
+  // Mid-cycle: resumes the next gap after the latest completed review.
+  // After the final gap: only a later study log starts a fresh cycle.
+  function ensureTopicReview(state, topicId, options) {
+    const opts = options || {};
+    const topic = state && Array.isArray(state.topics) ? state.topics.find(t => t.id === topicId) : null;
+    if (!topic || !topic.review || !topic.review.enabled) return null;
+    if (!Array.isArray(state.reviews)) state.reviews = [];
+    const existingPending = state.reviews.find(review => review && review.topicId === topicId && review.status === 'pending');
+    if (existingPending) return existingPending;
+    const gaps = normaliseGaps(topic.review.gaps);
+    const all = state.reviews.filter(review => review && review.topicId === topicId);
+    const studyDate = U.isDateKey(opts.studyDate) ? opts.studyDate : null;
+    const anchor = U.isDateKey(topic.review.anchor) ? topic.review.anchor : null;
+    if (!all.length) {
+      let base = anchor || studyDate;
+      if (!base) {
+        const logs = Array.isArray(state.logs) ? state.logs.filter(log => log && log.topicId === topicId && U.isDateKey(log.date)) : [];
+        logs.sort((a, b) => a.date.localeCompare(b.date));
+        base = logs.length ? logs[0].date : null;
+      }
+      if (!base) return null;
+      const first = createReviewRecord(topicId, 1, 0, gaps, base, opts);
+      state.reviews.push(first);
+      sortReviews(state);
+      return first;
+    }
+    let latestCycle = 0;
+    all.forEach(review => {
+      const cycle = Math.max(1, Math.round(Number(review.cycle) || 1));
+      if (cycle > latestCycle) latestCycle = cycle;
+    });
+    const current = all.filter(review => Math.max(1, Math.round(Number(review.cycle) || 1)) === latestCycle);
+    const done = current.filter(review => review.status === 'done').sort((a, b) =>
+      (Number(b.intervalIndex) - Number(a.intervalIndex)) || String(b.completedOn || '').localeCompare(String(a.completedOn || ''))
+    );
+    if (!done.length) {
+      if (!studyDate) return null;
+      const fresh = createReviewRecord(topicId, latestCycle + 1, 0, gaps, studyDate, opts);
+      state.reviews.push(fresh);
+      sortReviews(state);
+      return fresh;
+    }
+    const last = done[0];
+    const nextIndex = Math.max(0, Math.round(Number(last.intervalIndex) || 0)) + 1;
+    if (nextIndex < gaps.length) {
+      const base = U.isDateKey(last.completedOn) ? last.completedOn : last.due;
+      const resumed = createReviewRecord(topicId, latestCycle, nextIndex, gaps, base, opts);
+      state.reviews.push(resumed);
+      sortReviews(state);
+      return resumed;
+    }
+    const lastDoneDate = U.isDateKey(last.completedOn) ? last.completedOn : last.due;
+    if (!studyDate || !U.isDateKey(lastDoneDate) || studyDate <= lastDoneDate) return null;
+    const nextCycle = createReviewRecord(topicId, latestCycle + 1, 0, gaps, studyDate, opts);
+    state.reviews.push(nextCycle);
+    sortReviews(state);
+    return nextCycle;
+  }
+
+  function completeReview(state, reviewId, options) {
+    const opts = options || {};
+    const review = state && Array.isArray(state.reviews) ? state.reviews.find(item => item.id === reviewId) : null;
+    if (!review || review.status !== 'pending') return { review: review || null, next: null };
+    const completedOn = U.isDateKey(opts.completedOn) ? opts.completedOn : null;
+    if (!completedOn) return { review, next: null };
+    review.status = 'done';
+    review.completedOn = completedOn;
+    review.logId = cleanText(opts.logId, 60) || null;
+    let next = null;
+    const topic = state.topics.find(item => item.id === review.topicId);
+    if (topic && topic.review && topic.review.enabled) {
+      const pending = state.reviews.find(item => item.topicId === review.topicId && item.status === 'pending');
+      if (!pending) {
+        const gaps = normaliseGaps(topic.review.gaps);
+        const nextIndex = Math.max(0, Math.round(Number(review.intervalIndex) || 0)) + 1;
+        if (nextIndex < gaps.length) {
+          next = createReviewRecord(review.topicId, Math.max(1, Math.round(Number(review.cycle) || 1)), nextIndex, gaps, completedOn, opts);
+          state.reviews.push(next);
+          sortReviews(state);
+        }
+      }
+    }
+    return { review, next };
+  }
+
+  function removePendingReviews(state, topicId) {
+    if (!state || !Array.isArray(state.reviews)) return [];
+    const removed = [];
+    state.reviews = state.reviews.filter(review => {
+      if (review && review.topicId === topicId && review.status === 'pending') {
+        removed.push(review);
+        return false;
+      }
+      return true;
+    });
+    return removed;
   }
 
   function normaliseFeasibility(value) {
@@ -3056,6 +3891,7 @@ html.intro-active { overflow: hidden; }
     VERSION,
     DEFAULT_STUDY,
     DEFAULT_REVIEW,
+    PALETTES,
     LOG_MODES,
     LIMITS,
     createState,
@@ -3066,7 +3902,12 @@ html.intro-active { overflow: hidden; }
     assertState,
     confidence,
     emptyDays,
-    cleanText
+    cleanText,
+    normaliseGaps,
+    parseReviewGaps,
+    ensureTopicReview,
+    completeReview,
+    removePendingReviews
   };
 })(window.RT = window.RT || {});
 
@@ -3088,12 +3929,13 @@ html.intro-active { overflow: hidden; }
     return Number.isFinite(n) ? n : fallback;
   }
 
-  function readOptions(options) {
+  function readOptions(options, state) {
     const opts = options || {};
     let now = opts.now == null ? new Date() : (opts.now instanceof Date ? new Date(opts.now.getTime()) : new Date(opts.now));
     if (isNaN(now.getTime())) now = new Date();
     const today = U.isDateKey(opts.today) ? opts.today : U.dateKey(now);
-    let horizonDays = Math.round(numberOr(opts.horizonDays, HORIZON_DAYS));
+    const configured = state && state.settings && state.settings.study ? state.settings.study.horizonDays : null;
+    let horizonDays = Math.round(numberOr(opts.horizonDays != null ? opts.horizonDays : configured, HORIZON_DAYS));
     if (!(horizonDays >= 1)) horizonDays = HORIZON_DAYS;
     horizonDays = Math.min(30, horizonDays);
     const nowMinute = U.dateKey(now) === today ? Math.min(1440, Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5) : 0;
@@ -3203,9 +4045,101 @@ html.intro-active { overflow: hidden; }
     return next;
   }
 
-  function signature(state, options) {
-    const opts = readOptions(options);
+  function subjectRulesFor(events, today) {
+    const subjectRules = {};
+    events.forEach(event => {
+      if (!event.subjectId) return;
+      const rule = subjectRules[event.subjectId] || (subjectRules[event.subjectId] = { examCutoff: null, examEvent: null, mocks: [], deadlines: [] });
+      if (event.type === 'exam') {
+        if (event.date >= today) {
+          const cutoffDate = U.addDays(event.date, -2);
+          if (!rule.examCutoff || cutoffDate < rule.examCutoff) {
+            rule.examCutoff = cutoffDate;
+            rule.examEvent = event;
+          }
+        }
+      } else if (event.type === 'mock') rule.mocks.push(event);
+      else if (event.type === 'deadline') rule.deadlines.push(event);
+    });
+    return subjectRules;
+  }
+
+  function blockedReasonFor(subjectRules) {
+    return function blockedReason(subjectId, date) {
+      if (!subjectId) return null;
+      const rule = subjectRules[subjectId];
+      if (!rule) return null;
+      if (rule.examCutoff && date >= rule.examCutoff) return rule.examEvent;
+      for (let i = 0; i < rule.mocks.length; i += 1) {
+        const diff = U.daysBetween(date, rule.mocks[i].date);
+        if (diff >= 0 && diff <= 2) return rule.mocks[i];
+      }
+      for (let i = 0; i < rule.deadlines.length; i += 1) {
+        const diff = U.daysBetween(date, rule.deadlines[i].date);
+        if (diff >= 0 && diff <= 1) return rule.deadlines[i];
+      }
+      return null;
+    };
+  }
+
+  function prepareContext(state, options) {
     const src = state || {};
+    const opts = readOptions(options, src);
+    const settings = readSettings(src);
+    const cutoff = U.parseTime(settings.cutoff);
+    const today = opts.today;
+    const events = Array.isArray(src.events) ? src.events.filter(e => e && U.isDateKey(e.date)) : [];
+    const subjectRules = subjectRulesFor(events, today);
+    const blockedReason = blockedReasonFor(subjectRules);
+    const eventsByDate = {};
+    events.forEach(event => {
+      if (!eventsByDate[event.date]) eventsByDate[event.date] = [];
+      eventsByDate[event.date].push(event);
+    });
+    const availability = src.availability || {};
+    const profiles = Array.isArray(availability.profiles) ? availability.profiles : [];
+    const activeProfile = profiles.find(p => p.id === availability.activeProfileId) || profiles[0] || null;
+    const overridesByDate = {};
+    (Array.isArray(availability.overrides) ? availability.overrides : []).forEach(item => {
+      if (item && U.isDateKey(item.date)) overridesByDate[item.date] = item;
+    });
+
+    function dayInfo(date, minuteFloor) {
+      const dateObj = U.dateFromKey(date);
+      const dayIndex = dateObj ? (dateObj.getDay() + 6) % 7 : 0;
+      const override = overridesByDate[date];
+      const rawWindows = override ? (Array.isArray(override.windows) ? override.windows : []) : (activeProfile && activeProfile.days && Array.isArray(activeProfile.days[dayIndex]) ? activeProfile.days[dayIndex] : []);
+      const clipped = clipWindows(rawWindows, cutoff, minuteFloor || 0);
+      const windowMinutes = sumIntervals(clipped);
+      let blockedAllDay = false;
+      const blocks = [];
+      (eventsByDate[date] || []).forEach(event => {
+        if (['exam', 'mock'].includes(event.type) && U.parseTime(event.start) == null) blockedAllDay = true;
+        const block = eventBlock(event);
+        if (block) blocks.push(block);
+      });
+      const intervals = blockedAllDay ? [] : subtractIntervals(clipped, blocks);
+      const freeMinutes = sumIntervals(intervals);
+      const target = dayIndex >= 5 ? settings.weekendTarget : settings.weekdayTarget;
+      return {
+        date,
+        dayIndex,
+        clipped,
+        intervals,
+        windowMinutes,
+        blockedAllDay,
+        freeMinutes,
+        target,
+        capacity: Math.min(freeMinutes, target)
+      };
+    }
+
+    return { src, opts, settings, cutoff, today, rangeEnd: opts.rangeEnd, events, subjectRules, blockedReason, eventsByDate, activeProfile, overridesByDate, dayInfo };
+  }
+
+  function signature(state, options) {
+    const src = state || {};
+    const opts = readOptions(options, src);
     const settings = readSettings(src);
     const availability = src.availability || {};
     const active = (availability.profiles || []).find(profile => profile.id === availability.activeProfileId) || (availability.profiles || [])[0] || null;
@@ -3228,95 +4162,28 @@ html.intro-active { overflow: hidden; }
   }
 
   function build(state, options) {
-    const opts = readOptions(options);
     const src = state || {};
-    const settings = readSettings(src);
-    const cutoff = U.parseTime(settings.cutoff);
-    const today = opts.today;
-    const rangeEnd = opts.rangeEnd;
+    const ctx = prepareContext(src, options);
+    const opts = ctx.opts;
+    const settings = ctx.settings;
+    const today = ctx.today;
+    const rangeEnd = ctx.rangeEnd;
     const dates = Array.from({ length: opts.horizonDays }, (_, i) => U.addDays(today, i));
-    const signatureValue = signature(src, opts);
-    const events = Array.isArray(src.events) ? src.events.filter(e => e && U.isDateKey(e.date)) : [];
+    const signatureValue = signature(src, { today, now: opts.now, horizonDays: opts.horizonDays });
+    const events = ctx.events;
     const allTopics = Array.isArray(src.topics) ? src.topics : [];
     const subjects = Array.isArray(src.subjects) ? src.subjects : [];
-
-    const subjectRules = {};
-    events.forEach(event => {
-      if (!event.subjectId) return;
-      const rule = subjectRules[event.subjectId] || (subjectRules[event.subjectId] = { examCutoff: null, examEvent: null, mocks: [], deadlines: [] });
-      if (event.type === 'exam') {
-        if (event.date >= today) {
-          const cutoffDate = U.addDays(event.date, -2);
-          if (!rule.examCutoff || cutoffDate < rule.examCutoff) {
-            rule.examCutoff = cutoffDate;
-            rule.examEvent = event;
-          }
-        }
-      } else if (event.type === 'mock') rule.mocks.push(event);
-      else if (event.type === 'deadline') rule.deadlines.push(event);
-    });
-
-    function blockedReason(subjectId, date) {
-      if (!subjectId) return null;
-      const rule = subjectRules[subjectId];
-      if (!rule) return null;
-      if (rule.examCutoff && date >= rule.examCutoff) return rule.examEvent;
-      for (let i = 0; i < rule.mocks.length; i += 1) {
-        const diff = U.daysBetween(date, rule.mocks[i].date);
-        if (diff >= 0 && diff <= 2) return rule.mocks[i];
-      }
-      for (let i = 0; i < rule.deadlines.length; i += 1) {
-        const diff = U.daysBetween(date, rule.deadlines[i].date);
-        if (diff >= 0 && diff <= 1) return rule.deadlines[i];
-      }
-      return null;
-    }
-
-    const eventsByDate = {};
-    events.forEach(event => {
-      if (!eventsByDate[event.date]) eventsByDate[event.date] = [];
-      eventsByDate[event.date].push(event);
-    });
-
-    const availability = src.availability || {};
-    const profiles = Array.isArray(availability.profiles) ? availability.profiles : [];
-    const activeProfile = profiles.find(p => p.id === availability.activeProfileId) || profiles[0] || null;
-    const overridesByDate = {};
-    (Array.isArray(availability.overrides) ? availability.overrides : []).forEach(item => {
-      if (item && U.isDateKey(item.date)) overridesByDate[item.date] = item;
-    });
+    const subjectRules = ctx.subjectRules;
+    const blockedReason = ctx.blockedReason;
 
     let windowMinutesTotal = 0;
     const days = dates.map(date => {
-      const dateObj = U.dateFromKey(date);
-      const dayIndex = (dateObj.getDay() + 6) % 7;
-      const override = overridesByDate[date];
-      const rawWindows = override ? (Array.isArray(override.windows) ? override.windows : []) : (activeProfile && activeProfile.days && Array.isArray(activeProfile.days[dayIndex]) ? activeProfile.days[dayIndex] : []);
-      const clipped = clipWindows(rawWindows, cutoff, date === today ? opts.nowMinute : 0);
-      const windowMinutes = sumIntervals(clipped);
-      let blockedAllDay = false;
-      const blocks = [];
-      (eventsByDate[date] || []).forEach(event => {
-        if (['exam', 'mock'].includes(event.type) && U.parseTime(event.start) == null) blockedAllDay = true;
-        const block = eventBlock(event);
-        if (block) blocks.push(block);
-      });
-      const intervals = blockedAllDay ? [] : subtractIntervals(clipped, blocks);
-      const freeMinutes = sumIntervals(intervals);
-      const target = dayIndex >= 5 ? settings.weekendTarget : settings.weekdayTarget;
-      windowMinutesTotal += windowMinutes;
-      return {
-        date,
-        dayIndex,
-        intervals,
-        windowMinutes,
-        blockedAllDay,
-        freeMinutes,
-        target,
-        capacity: Math.min(freeMinutes, target),
+      const info = ctx.dayInfo(date, date === today ? opts.nowMinute : 0);
+      windowMinutesTotal += info.windowMinutes;
+      return Object.assign({}, info, {
         scheduledMinutes: 0,
         sessions: []
-      };
+      });
     });
     const dayByDate = {};
     days.forEach(day => { dayByDate[day.date] = day; });
@@ -3690,13 +4557,414 @@ html.intro-active { overflow: hidden; }
     return { plan, feasibility, signature: signatureValue, warnings: warningObjects };
   }
 
+  function sessionDuration(session) {
+    const start = U.parseTime(session && session.start);
+    const end = U.parseTime(session && session.end);
+    return start != null && end != null && end > start ? end - start : 0;
+  }
+
+  function validStartsFor(ctx, state, session, date) {
+    const plan = state.plan;
+    const duration = sessionDuration(session);
+    if (!duration) return [];
+    if (!U.isDateKey(date) || date < ctx.today) return [];
+    if (U.isDateKey(plan.rangeStart) && date < plan.rangeStart) return [];
+    if (U.isDateKey(plan.rangeEnd) && date > plan.rangeEnd) return [];
+    const topic = (state.topics || []).find(item => item && item.id === session.topicId && !item.archived);
+    if (!topic) return [];
+    if (ctx.blockedReason(topic.subjectId, date)) return [];
+    const info = ctx.dayInfo(date, date === ctx.today ? ctx.opts.nowMinute : 0);
+    if (info.blockedAllDay || !info.intervals.length) return [];
+    const others = plan.sessions.filter(item => item && item.id !== session.id);
+    if (others.some(item => item.date === date && item.topicId === session.topicId)) return [];
+    const breakMinutes = ctx.settings.breakMinutes;
+    let gaps = info.intervals.map(pair => [pair[0], pair[1]]);
+    others.forEach(item => {
+      if (item.date !== date) return;
+      const start = U.parseTime(item.start);
+      const end = U.parseTime(item.end);
+      if (start == null || end == null || end <= start) return;
+      gaps = subtractIntervals(gaps, [[start - breakMinutes, end + breakMinutes]]);
+    });
+    const starts = [];
+    gaps.forEach(gap => {
+      let t = gap[0];
+      while (t + duration <= gap[1] && t + duration <= 1439) {
+        starts.push(t);
+        t += 5;
+      }
+    });
+    return starts;
+  }
+
+  function moveContext(state, sessionId, options) {
+    const src = state || {};
+    const plan = src.plan;
+    if (!plan || !Array.isArray(plan.sessions)) return { ok: false, error: 'Build a plan before moving sessions.' };
+    const session = plan.sessions.find(item => item && item.id === sessionId);
+    if (!session) return { ok: false, error: 'That session is no longer in the plan. Rebuild the plan to refresh it.' };
+    if (session.status !== 'planned') return { ok: false, error: 'Only planned sessions can be moved. Logged or skipped sessions stay where they are.' };
+    if (!sessionDuration(session)) return { ok: false, error: 'That session has an invalid time and cannot be moved.' };
+    const ctx = prepareContext(src, options);
+    const firstDate = U.isDateKey(plan.rangeStart) && plan.rangeStart > ctx.today ? plan.rangeStart : ctx.today;
+    const lastDate = U.isDateKey(plan.rangeEnd) ? plan.rangeEnd : ctx.rangeEnd;
+    const dates = [];
+    let cursor = firstDate;
+    let guard = 0;
+    while (cursor && U.isDateKey(cursor) && cursor <= lastDate && guard < 40) {
+      const starts = validStartsFor(ctx, src, session, cursor);
+      if (starts.length) dates.push({ date: cursor, starts });
+      cursor = U.addDays(cursor, 1);
+      guard += 1;
+    }
+    return { ok: true, ctx, plan, session, dates, rangeStart: plan.rangeStart || firstDate, rangeEnd: lastDate };
+  }
+
+  function moveOptions(state, sessionId, options) {
+    const info = moveContext(state, sessionId, options);
+    if (!info.ok) return info;
+    const session = info.session;
+    return {
+      ok: true,
+      session: {
+        id: session.id,
+        date: session.date,
+        start: session.start,
+        end: session.end,
+        kind: session.kind,
+        topicId: session.topicId,
+        duration: sessionDuration(session)
+      },
+      today: info.ctx.today,
+      rangeStart: info.rangeStart,
+      rangeEnd: info.rangeEnd,
+      dates: info.dates.map(item => ({ date: item.date, times: item.starts.map(U.timeLabel) }))
+    };
+  }
+
+  function preferredStartTime(times, originalStart) {
+    if (!Array.isArray(times) || !times.length) return '';
+    const original = U.parseTime(originalStart);
+    if (original == null) return times[0];
+    let best = times[0];
+    let bestDist = Infinity;
+    for (let i = 0; i < times.length; i += 1) {
+      const minute = U.parseTime(times[i]);
+      if (minute == null) continue;
+      const dist = Math.abs(minute - original);
+      if (dist < bestDist || (dist === bestDist && minute < U.parseTime(best))) {
+        bestDist = dist;
+        best = times[i];
+      }
+    }
+    return best;
+  }
+
+  function moveSession(state, sessionId, target, options) {
+    const info = moveContext(state, sessionId, options);
+    if (!info.ok) return info;
+    const to = target || {};
+    const date = to.date;
+    if (!U.isDateKey(date)) return { ok: false, error: 'Choose a valid date for this session.' };
+    const entry = info.dates.find(item => item.date === date);
+    if (!entry) return { ok: false, error: 'That date has no free slot for this session. Choose another day.' };
+    const startMinute = U.parseTime(to.start);
+    if (startMinute == null) return { ok: false, error: 'Choose a valid start time.' };
+    if (!entry.starts.includes(startMinute)) return { ok: false, error: 'That time is not free. Choose one of the listed start times.' };
+    const duration = sessionDuration(info.session);
+    const endMinute = startMinute + duration;
+    if (endMinute > 1439) return { ok: false, error: 'That time is too late for this session.' };
+    if (date === info.session.date && startMinute === U.parseTime(info.session.start)) {
+      return { ok: true, unchanged: true, plan: info.plan, session: info.session };
+    }
+    info.session.date = date;
+    info.session.start = U.timeLabel(startMinute);
+    info.session.end = U.timeLabel(endMinute);
+    info.session.source = 'manual';
+    return { ok: true, unchanged: false, plan: info.plan, session: info.session };
+  }
+
   RT.planner = {
     HORIZON_DAYS,
     NEED_FACTOR: NEED_FACTOR.slice(),
     SPACING_DAYS,
     EVENT_DEFAULT_MINUTES,
     signature,
-    build
+    build,
+    moveOptions,
+    moveSession,
+    preferredStartTime
+  };
+})(window.RT = window.RT || {});
+
+
+/* ---- 18-insights.js ---- */
+(function (RT) {
+  'use strict';
+
+  const U = RT.util;
+  const RANGES = ['4w', '12w', 'all'];
+  const RANGE_LABELS = { '4w': '4 weeks', '12w': '12 weeks', all: 'All time' };
+  const NO_SUBJECT = { key: 'none', name: 'No subject', color: '#8a948c' };
+  const MONTH_GUARD = 600;
+
+  function normaliseRange(value) {
+    return RANGES.includes(value) ? value : '4w';
+  }
+
+  function rangeLabel(value) {
+    return RANGE_LABELS[normaliseRange(value)];
+  }
+
+  function mondayOf(date) {
+    const d = U.dateFromKey(date);
+    if (!d) return null;
+    const offset = (d.getDay() + 6) % 7;
+    return U.addDays(date, -offset);
+  }
+
+  function monthStartKey(date) {
+    const d = U.dateFromKey(date);
+    if (!d) return null;
+    return U.dateKey(new Date(d.getFullYear(), d.getMonth(), 1));
+  }
+
+  function monthEndKey(date) {
+    const d = U.dateFromKey(date);
+    if (!d) return null;
+    return U.dateKey(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+  }
+
+  function addMonths(date, months) {
+    const d = U.dateFromKey(date);
+    if (!d) return null;
+    return U.dateKey(new Date(d.getFullYear(), d.getMonth() + months, 1));
+  }
+
+  function makeBucket(start, end, label, title) {
+    return {
+      key: start,
+      start,
+      end,
+      label,
+      title,
+      minutes: 0,
+      logCount: 0,
+      attemptCount: 0,
+      scored: 0,
+      scoreSum: 0,
+      maxSum: 0
+    };
+  }
+
+  // Builds zero-filled weekly (4w/12w) or monthly (all time) buckets.
+  function buildBuckets(range, today, earliest) {
+    if (range === '4w' || range === '12w') {
+      const weeks = range === '4w' ? 4 : 12;
+      const currentMonday = mondayOf(today);
+      const firstMonday = U.addDays(currentMonday, -7 * (weeks - 1));
+      const buckets = [];
+      for (let i = 0; i < weeks; i += 1) {
+        const start = U.addDays(firstMonday, i * 7);
+        const end = U.addDays(start, 6);
+        buckets.push(makeBucket(
+          start,
+          end,
+          U.formatDate(start, { day: 'numeric', month: 'short' }),
+          'Week of ' + U.formatDate(start, { day: 'numeric', month: 'short' })
+        ));
+      }
+      return { buckets, bucketKind: 'week', startDate: firstMonday, endDate: today };
+    }
+
+    if (!earliest) return { buckets: [], bucketKind: 'month', startDate: null, endDate: today };
+    let firstMonth = monthStartKey(earliest);
+    const lastMonth = monthStartKey(today);
+    let span = Math.round((U.dateFromKey(lastMonth) - U.dateFromKey(firstMonth)) / (30.4375 * 86400000));
+    if (span > MONTH_GUARD) firstMonth = addMonths(lastMonth, -MONTH_GUARD);
+    const buckets = [];
+    let cursor = firstMonth;
+    let guard = 0;
+    while (cursor && cursor <= lastMonth && guard <= MONTH_GUARD + 2) {
+      const end = monthEndKey(cursor);
+      const date = U.dateFromKey(cursor);
+      buckets.push(makeBucket(
+        cursor,
+        end,
+        date.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }),
+        date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+      ));
+      cursor = addMonths(cursor, 1);
+      guard += 1;
+    }
+    return { buckets, bucketKind: 'month', startDate: firstMonth, endDate: today };
+  }
+
+  function aggregate(state, options) {
+    const src = state || {};
+    const opts = options || {};
+    const today = U.isDateKey(opts.today) ? opts.today : U.todayKey();
+    const range = normaliseRange(opts.range);
+    const logs = (Array.isArray(src.logs) ? src.logs : []).filter(log => log && U.isDateKey(log.date) && log.date <= today);
+    const attempts = (Array.isArray(src.attempts) ? src.attempts : []).filter(item => item && U.isDateKey(item.date) && item.date <= today);
+
+    let earliest = null;
+    if (range === 'all') {
+      logs.forEach(log => { if (!earliest || log.date < earliest) earliest = log.date; });
+      attempts.forEach(item => { if (!earliest || item.date < earliest) earliest = item.date; });
+    }
+
+    const shape = buildBuckets(range, today, earliest);
+    const buckets = shape.buckets;
+    const byKey = {};
+    buckets.forEach(bucket => { byKey[bucket.key] = bucket; });
+
+    function bucketFor(date) {
+      if (range === 'all') return byKey[monthStartKey(date)] || null;
+      return byKey[mondayOf(date)] || null;
+    }
+
+    const topics = Array.isArray(src.topics) ? src.topics : [];
+    const subjectsList = Array.isArray(src.subjects) ? src.subjects : [];
+    const topicById = {};
+    topics.forEach(topic => { if (topic && topic.id) topicById[topic.id] = topic; });
+    const subjectById = {};
+    subjectsList.forEach(subject => { if (subject && subject.id) subjectById[subject.id] = subject; });
+
+    const subjectMap = {};
+    let totalMinutes = 0;
+    let totalLogs = 0;
+
+    logs.forEach(log => {
+      const bucket = bucketFor(log.date);
+      if (!bucket) return;
+      const minutes = Math.max(0, Math.round(Number(log.minutes) || 0));
+      bucket.minutes += minutes;
+      bucket.logCount += 1;
+      totalMinutes += minutes;
+      totalLogs += 1;
+
+      const topic = topicById[log.topicId] || null;
+      const subject = topic && topic.subjectId ? subjectById[topic.subjectId] : null;
+      const key = subject ? subject.id : NO_SUBJECT.key;
+      if (!subjectMap[key]) {
+        subjectMap[key] = {
+          key,
+          name: subject ? subject.name : NO_SUBJECT.name,
+          color: subject ? subject.color : NO_SUBJECT.color,
+          minutes: 0
+        };
+      }
+      subjectMap[key].minutes += minutes;
+    });
+
+    const subjects = Object.keys(subjectMap).map(key => {
+      const item = subjectMap[key];
+      return {
+        key: item.key,
+        name: item.name,
+        color: item.color,
+        minutes: item.minutes,
+        pct: totalMinutes > 0 ? item.minutes / totalMinutes : 0
+      };
+    }).filter(item => item.minutes > 0).sort((a, b) => (b.minutes - a.minutes) || a.name.localeCompare(b.name));
+
+    let totalAttempts = 0;
+    let scoredCount = 0;
+    let unscoredCount = 0;
+    let scoreSum = 0;
+    let maxSum = 0;
+    let latest = null;
+
+    attempts.forEach(attempt => {
+      const bucket = bucketFor(attempt.date);
+      if (!bucket) return;
+      totalAttempts += 1;
+      bucket.attemptCount += 1;
+      const rawScore = attempt.score == null || attempt.score === '' ? NaN : Number(attempt.score);
+      const rawMax = attempt.maxScore == null || attempt.maxScore === '' ? NaN : Number(attempt.maxScore);
+      const hasScore = Number.isFinite(rawScore) && Number.isFinite(rawMax) && rawMax > 0 && rawScore >= 0 && rawScore <= rawMax;
+      if (!hasScore) {
+        unscoredCount += 1;
+        return;
+      }
+      scoredCount += 1;
+      scoreSum += rawScore;
+      maxSum += rawMax;
+      bucket.scored += 1;
+      bucket.scoreSum += rawScore;
+      bucket.maxSum += rawMax;
+      const createdAt = String(attempt.createdAt || '');
+      if (!latest || attempt.date > latest.date || (attempt.date === latest.date && createdAt > latest.createdAt)) {
+        latest = {
+          date: attempt.date,
+          paper: String(attempt.paper || ''),
+          score: rawScore,
+          maxScore: rawMax,
+          pct: rawScore / rawMax,
+          createdAt
+        };
+      }
+    });
+
+    const maxMinutes = buckets.reduce((max, bucket) => Math.max(max, bucket.minutes), 0);
+
+    return {
+      range,
+      rangeLabel: rangeLabel(range),
+      today,
+      startDate: shape.startDate,
+      endDate: shape.endDate,
+      bucketKind: shape.bucketKind,
+      study: {
+        buckets: buckets.map(bucket => ({
+          key: bucket.key,
+          label: bucket.label,
+          title: bucket.title,
+          start: bucket.start,
+          end: bucket.end,
+          minutes: bucket.minutes,
+          count: bucket.logCount
+        })),
+        totalMinutes,
+        totalLogs,
+        maxMinutes,
+        subjects,
+        hasData: totalLogs > 0
+      },
+      papers: {
+        buckets: buckets.map(bucket => ({
+          key: bucket.key,
+          label: bucket.label,
+          title: bucket.title,
+          start: bucket.start,
+          end: bucket.end,
+          attempts: bucket.attemptCount,
+          scored: bucket.scored,
+          scoreSum: bucket.scoreSum,
+          maxSum: bucket.maxSum,
+          pct: bucket.maxSum > 0 ? bucket.scoreSum / bucket.maxSum : null
+        })),
+        totalAttempts,
+        scoredCount,
+        unscoredCount,
+        scoreSum,
+        maxSum,
+        weightedPct: maxSum > 0 ? scoreSum / maxSum : null,
+        latest: latest ? { date: latest.date, paper: latest.paper, score: latest.score, maxScore: latest.maxScore, pct: latest.pct } : null,
+        hasData: totalAttempts > 0,
+        hasScores: scoredCount > 0
+      }
+    };
+  }
+
+  RT.insights = {
+    RANGES: RANGES.slice(),
+    normaliseRange,
+    rangeLabel,
+    mondayOf,
+    buildBuckets,
+    aggregate
   };
 })(window.RT = window.RT || {});
 
@@ -4550,7 +5818,11 @@ html.intro-active { overflow: hidden; }
     const fallback = base && typeof base === 'object' ? base : {};
     const chosen = primary && typeof primary === 'object' ? clone(primary) : clone(fallback);
     if (!chosen.study && fallback.study) chosen.study = clone(fallback.study);
+    if (chosen.study && typeof chosen.study === 'object' && fallback.study && typeof fallback.study === 'object' && chosen.study.horizonDays == null && fallback.study.horizonDays != null) {
+      chosen.study.horizonDays = fallback.study.horizonDays;
+    }
     if (!chosen.appearance && fallback.appearance) chosen.appearance = fallback.appearance;
+    if (chosen.palette == null && fallback.palette != null) chosen.palette = fallback.palette;
     if (typeof chosen.onboarded !== 'boolean') chosen.onboarded = !!fallback.onboarded;
     return chosen;
   }
@@ -5064,7 +6336,7 @@ html.intro-active { overflow: hidden; }
     getStatus,
     getConflict,
     // Exposed for tests.
-    _pure: { parseAuthHash, mergeStates, mergeAppendOnly, hasMeaningfulData, stateSummary, normaliseUser, authErrorMessage, cloudErrorMessage, validatePassword, parseRemoteRow }
+    _pure: { parseAuthHash, mergeStates, mergeSettings, mergeAppendOnly, hasMeaningfulData, stateSummary, normaliseUser, authErrorMessage, cloudErrorMessage, validatePassword, parseRemoteRow }
   };
 })(window.RT = window.RT || {});
 
@@ -5076,8 +6348,18 @@ html.intro-active { overflow: hidden; }
   const U = RT.util;
   const M = RT.model;
   const THEME_KEY = 'revtracker.theme';
+  const PALETTE_KEY = 'revtracker.palette';
   const INTRO_KEY = 'revtracker.intro.v1';
   const THEME_CHOICES = ['light', 'dark', 'system'];
+  const PALETTE_CHOICES = ['slate', 'forest', 'blossom', 'sunset', 'ocean'];
+  const PALETTE_LABELS = { slate: 'Slate', forest: 'Forest', blossom: 'Blossom', sunset: 'Sunset', ocean: 'Ocean' };
+  const PALETTE_META = {
+    slate: { light: '#f2f5fa', dark: '#070d1b' },
+    forest: { light: '#eef3ec', dark: '#07130d' },
+    blossom: { light: '#f8eff4', dark: '#160a12' },
+    sunset: { light: '#fbf1e6', dark: '#160d07' },
+    ocean: { light: '#e9f4f7', dark: '#04121a' }
+  };
   const BREAK_PROMPTS = [
     'Look at something far away for a few seconds.',
     'Stand up and stretch your shoulders.',
@@ -5113,6 +6395,7 @@ html.intro-active { overflow: hidden; }
   let breakPromptTimer = null;
   let breakFrame = null;
   const breakState = { minutes: 5, endAt: 0, totalMs: 0, running: false, promptIndex: 0, announced: {} };
+  let dragState = null;
   let focusTimer = null;
   let focusFrame = null;
   const focusState = {
@@ -5138,7 +6421,10 @@ html.intro-active { overflow: hidden; }
     editingEvent: null,
     logContext: null,
     logConfidence: 0,
-    accountMode: 'signin'
+    accountMode: 'signin',
+    moveContext: null,
+    editingAttempt: null,
+    insightRange: '4w'
   };
 
   const $ = id => document.getElementById(id);
@@ -5153,9 +6439,15 @@ html.intro-active { overflow: hidden; }
     return choice === 'dark' || (choice === 'system' && themeMedia.matches) ? 'dark' : 'light';
   }
 
+  function paletteChoice() {
+    const current = document.documentElement.dataset.palette;
+    return PALETTE_CHOICES.includes(current) ? current : 'slate';
+  }
+
   function updateThemeUI() {
     const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
     const choice = themeChoice();
+    const palette = paletteChoice();
     const toggle = document.querySelector('[data-action="toggle-theme"]');
     if (toggle) {
       const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
@@ -5165,8 +6457,51 @@ html.intro-active { overflow: hidden; }
     document.querySelectorAll('[data-action="set-theme"]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.themeChoice === choice));
     });
+    document.querySelectorAll('[data-action="set-palette"]').forEach(button => {
+      const active = button.dataset.palette === palette;
+      button.setAttribute('aria-pressed', String(active));
+      if (active) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#070d1b' : '#f2f5fa';
+    if (meta) meta.content = (PALETTE_META[palette] || PALETTE_META.slate)[theme];
+  }
+
+  function applyPalette(palette, options) {
+    const opts = options || {};
+    const nextPalette = PALETTE_CHOICES.includes(palette) ? palette : 'slate';
+    const commit = () => {
+      document.documentElement.dataset.palette = nextPalette;
+      updateThemeUI();
+    };
+
+    if (opts.persist !== false) {
+      try { localStorage.setItem(PALETTE_KEY, nextPalette); } catch (error) {}
+      if (state) {
+        state.settings.palette = nextPalette;
+        save();
+      }
+    }
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (opts.animate && !reduce && typeof document.startViewTransition === 'function') {
+      const origin = opts.origin;
+      if (origin && typeof origin.getBoundingClientRect === 'function') {
+        const rect = origin.getBoundingClientRect();
+        document.documentElement.style.setProperty('--theme-x', (rect.left + rect.width / 2) + 'px');
+        document.documentElement.style.setProperty('--theme-y', (rect.top + rect.height / 2) + 'px');
+      }
+      const root = document.documentElement;
+      root.classList.add('theme-changing');
+      const transition = document.startViewTransition(commit);
+      if (transition && typeof transition.finished === 'then') {
+        transition.finished.finally(() => root.classList.remove('theme-changing'));
+      } else {
+        root.classList.remove('theme-changing');
+      }
+    } else {
+      commit();
+    }
   }
 
   function applyTheme(choice, options) {
@@ -5329,6 +6664,11 @@ html.intro-active { overflow: hidden; }
     try { savedTheme = localStorage.getItem(THEME_KEY); } catch (error) {}
     const choice = THEME_CHOICES.includes(savedTheme) ? savedTheme : (state.settings.appearance || 'system');
     state.settings.appearance = choice;
+    let savedPalette = null;
+    try { savedPalette = localStorage.getItem(PALETTE_KEY); } catch (error) {}
+    const palette = PALETTE_CHOICES.includes(savedPalette) ? savedPalette : (state.settings.palette || 'slate');
+    state.settings.palette = palette;
+    applyPalette(palette, { persist: false });
     applyTheme(choice, { persist: false });
     bind();
     route(true);
@@ -5350,6 +6690,7 @@ html.intro-active { overflow: hidden; }
     document.addEventListener('submit', onSubmit);
     document.addEventListener('change', onChange);
     document.addEventListener('input', onInput);
+    document.addEventListener('pointerdown', onDragStart);
     document.querySelectorAll('dialog').forEach(dialog => {
       if (dialog.id === 'intro-dialog') return;
       dialog.addEventListener('click', event => {
@@ -5429,6 +6770,13 @@ html.intro-active { overflow: hidden; }
     $('conflict-use-remote').addEventListener('click', () => { fire(conflictAction('remote'), 'The account version could not be loaded.'); });
     $('conflict-use-local').addEventListener('click', () => { fire(conflictAction('local'), 'This device could not be uploaded.'); });
     $('merge-dialog').addEventListener('close', onMergeDialogClose);
+    const moveDialog = $('move-dialog');
+    if (moveDialog) moveDialog.addEventListener('close', () => { ui.moveContext = null; });
+    const attemptDialog = $('attempt-dialog');
+    if (attemptDialog) attemptDialog.addEventListener('close', () => {
+      ui.editingAttempt = null;
+      clearAttemptErrors();
+    });
     $('account-dialog').addEventListener('close', () => {
       const password = $('account-password');
       if (password) password.value = '';
@@ -6345,12 +7693,23 @@ html.intro-active { overflow: hidden; }
     return '<div class="exam-date" aria-hidden="true"><b>' + d.getDate() + '</b><span>' + d.toLocaleDateString('en-GB', { month: 'short' }) + '</span></div>';
   }
 
+  function horizonDays() {
+    return state && state.settings && state.settings.study && state.settings.study.horizonDays === 30 ? 30 : 14;
+  }
+
   function topicMeta(topic) {
     const bits = [subjectName(topic.subjectId)];
     if (topic.paper) bits.push(topic.paper);
     bits.push(U.minutesLabel(topic.targetMinutes));
     if (topic.lastStudiedOn) bits.push('Last studied ' + U.formatDate(topic.lastStudiedOn));
     else bits.push('Not studied yet');
+    if (topic.review && topic.review.enabled) {
+      const gaps = M.normaliseGaps(topic.review.gaps);
+      const pending = state.reviews.find(review => review.topicId === topic.id && review.status === 'pending');
+      bits.push('Reviews ' + gaps.join(', ') + ' days · ' + (pending
+        ? 'next due ' + U.formatDate(pending.due, { day: 'numeric', month: 'short' })
+        : 'starts after first study'));
+    }
     return bits.join(' · ');
   }
 
@@ -6434,9 +7793,9 @@ html.intro-active { overflow: hidden; }
     if (!plan) {
       planPill.textContent = activeTopics.length ? 'No plan yet' : 'Getting started';
       planPill.className = 'pill';
-      planSub.textContent = activeTopics.length ? 'Build a 14-day plan to fill today' : 'Add topics first';
+      planSub.textContent = activeTopics.length ? 'Build a ' + horizonDays() + '-day plan to fill today' : 'Add topics first';
       if (activeTopics.length) {
-        planBody.innerHTML = '<div class="empty"><strong>No plan built yet</strong><span>Build a 14-day plan and today\'s sessions will appear here, ready to log.' +
+        planBody.innerHTML = '<div class="empty"><strong>No plan built yet</strong><span>Build a ' + horizonDays() + '-day plan and today\'s sessions will appear here, ready to log.' +
           (pendingReviews.length ? ' ' + pendingReviews.length + ' pending review' + (pendingReviews.length === 1 ? ' is' : 's are') + ' ready to be placed.' : '') +
           '</span><button class="btn primary small" type="button" data-action="build-plan">Build plan</button></div>';
       } else {
@@ -6593,6 +7952,8 @@ html.intro-active { overflow: hidden; }
 
   function renderPlan() {
     const today = U.todayKey();
+    const leadDays = $('plan-lead-days');
+    if (leadDays) leadDays.textContent = String(horizonDays());
     const profile = activeAvailabilityProfile();
     const windowsCount = profile ? profile.days.reduce((total, day) => total + day.length, 0) : 0;
     const overridesCount = state.availability.overrides.length;
@@ -6635,7 +7996,7 @@ html.intro-active { overflow: hidden; }
         $('plan-empty-copy').textContent = 'The saved plan is missing its feasibility summary. Use Rebuild plan to regenerate it from your current topics, exams and availability.';
       } else {
         $('plan-empty-heading').textContent = 'Ready when you are';
-        $('plan-empty-copy').textContent = 'Check what the scheduler will use, then build your first 14-day plan.';
+        $('plan-empty-copy').textContent = 'Check what the scheduler will use, then build your first ' + horizonDays() + '-day plan.';
       }
       renderReadiness();
       return;
@@ -6733,23 +8094,25 @@ html.intro-active { overflow: hidden; }
         const label = topic ? topic.name : 'Removed topic';
         const subject = topic ? subjectName(topic.subjectId) : 'No subject';
         const isReview = session.kind === 'review';
-        return '<div class="plan-session" style="--i:' + index + '"><span class="plan-time">' + esc(session.start + '–' + session.end) + '</span>' +
+        const canMove = session.status === 'planned';
+        const handle = canMove ? '<span class="drag-handle" aria-hidden="true" data-drag-handle title="Drag to move"></span>' : '<span class="drag-spacer" aria-hidden="true"></span>';
+        const moveButton = canMove ? '<button class="btn ghost small plan-move-btn" type="button" data-action="move-session" data-id="' + esc(session.id) + '" aria-label="Move ' + esc(label) + ' session">Move</button>' : '';
+        return '<div class="plan-session' + (canMove ? ' is-movable' : '') + '" data-session-id="' + esc(session.id) + '" data-date="' + esc(session.date) + '" style="--i:' + index + '">' + handle +
+          '<span class="plan-time">' + esc(session.start + '–' + session.end) + '</span>' +
           '<span class="dot" style="background:' + esc(subjectColor(topic ? topic.subjectId : null)) + '" aria-hidden="true"></span>' +
           '<div class="plan-session-main"><strong>' + esc(label) + '</strong><span>' + esc(subject + (isReview ? ' · Spaced review' : ' · Study')) + '</span></div>' +
-          '<span class="pill ' + (isReview ? 'high ' : '') + 'plan-kind">' + (isReview ? 'Review' : 'Study') + '</span></div>';
+          '<span class="pill ' + (isReview ? 'high ' : '') + 'plan-kind">' + (isReview ? 'Review' : 'Study') + '</span>' + moveButton + '</div>';
       }).join('') :
         '<div class="plan-day-empty">' + esc(planEmptyDayReason(date)) + '</div>';
-      return '<article class="plan-day' + (sessions.length ? '' : ' is-empty') + (date === today ? ' is-today' : '') + '" style="--i:' + dayIndex + '">' +
+      return '<article class="plan-day' + (sessions.length ? '' : ' is-empty') + (date === today ? ' is-today' : '') + '" data-date="' + esc(date) + '" style="--i:' + dayIndex + '">' +
         '<header class="plan-day-head"><h3>' + esc(heading) + '</h3><span>' + esc(sessions.length ? sessions.length + ' session' + (sessions.length === 1 ? '' : 's') + ' · ' + U.minutesLabel(total) : 'No sessions') + '</span></header>' +
         '<div class="plan-day-body">' + body + '</div></article>';
     }).join('');
+    const moveHint = $('plan-move-hint');
+    if (moveHint) moveHint.hidden = !plan.sessions.some(session => session && session.status === 'planned');
   }
 
-  function buildPlan() {
-    if (!state.topics.some(topic => !topic.archived)) {
-      toast('Add a topic before building a plan.');
-      return;
-    }
+  function performBuildPlan() {
     const result = RT.planner.build(state, { now: new Date() });
     state.plan = result.plan;
     save();
@@ -6761,6 +8124,251 @@ html.intro-active { overflow: hidden; }
     } else {
       toast('Plan checked: no sessions could be placed.');
     }
+  }
+
+  function buildPlan() {
+    if (!state.topics.some(topic => !topic.archived)) {
+      toast('Add a topic before building a plan.');
+      return;
+    }
+    const manualCount = state.plan && Array.isArray(state.plan.sessions)
+      ? state.plan.sessions.filter(session => session && session.source === 'manual').length
+      : 0;
+    if (manualCount > 0) {
+      showConfirm({
+        title: 'Rebuild the plan?',
+        body: 'Rebuilding recalculates every session from scratch. ' + manualCount + ' manually moved session' + (manualCount === 1 ? '' : 's') + ' will return to automatically scheduled slots.',
+        confirmLabel: 'Rebuild plan',
+        run() { performBuildPlan(); }
+      });
+      return;
+    }
+    performBuildPlan();
+  }
+
+  function dateOptionLabel(date) {
+    const today = U.todayKey();
+    const prefix = date === today ? 'Today · ' : (date === U.addDays(today, 1) ? 'Tomorrow · ' : '');
+    return prefix + U.formatDate(date, { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+
+  function openMoveDialog(sessionId) {
+    const result = RT.planner.moveOptions(state, sessionId);
+    if (!result.ok) {
+      toast(result.error || 'That session cannot be moved.', 6000);
+      return;
+    }
+    const session = result.session;
+    const topic = state.topics.find(item => item.id === session.topicId);
+    const name = topic ? topic.name : 'Removed topic';
+    const subject = topic ? subjectName(topic.subjectId) : 'No subject';
+    if (!result.dates.length) {
+      toast('That session has no valid destination in this plan.', 6000);
+      return;
+    }
+    ui.moveContext = { sessionId, options: result };
+    $('move-error').textContent = '';
+    $('move-session-summary').innerHTML = '<strong>' + esc(name) + '</strong><span>' +
+      esc(subject + ' · ' + (session.kind === 'review' ? 'Spaced review' : 'Study') + ' · ' + U.minutesLabel(session.duration) +
+      ' · currently ' + U.formatDate(session.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + session.start + '–' + session.end) + '</span>';
+    $('move-date').innerHTML = result.dates.map(item =>
+      '<option value="' + esc(item.date) + '">' + esc(dateOptionLabel(item.date)) + '</option>'
+    ).join('');
+    $('move-date').value = result.dates.some(item => item.date === session.date) ? session.date : result.dates[0].date;
+    fillMoveStart(session.start);
+    openDialog('move-dialog');
+    setTimeout(() => $('move-date').focus(), 40);
+  }
+
+  function fillMoveStart(originalStart) {
+    const ctx = ui.moveContext;
+    if (!ctx) return;
+    const entry = ctx.options.dates.find(item => item.date === $('move-date').value);
+    const select = $('move-start');
+    if (!entry) {
+      select.innerHTML = '';
+      return;
+    }
+    const preferred = RT.planner.preferredStartTime(entry.times, originalStart || ctx.options.session.start);
+    select.innerHTML = entry.times.map(time => '<option value="' + esc(time) + '">' + esc(time) + '</option>').join('');
+    select.value = entry.times.includes(preferred) ? preferred : entry.times[0];
+    updateMovePreview();
+  }
+
+  function updateMovePreview() {
+    const ctx = ui.moveContext;
+    if (!ctx) return;
+    const preview = $('move-preview');
+    if (!preview) return;
+    const date = $('move-date').value;
+    const start = $('move-start').value;
+    const dateLabel = dateOptionLabel(date).replace(' · ', ' ');
+    const error = $('move-error');
+    if (error) error.textContent = '';
+    if (date === ctx.options.session.date && start === ctx.options.session.start) {
+      preview.textContent = 'Currently ' + dateLabel + ' at ' + start + '. Choose another day or time to move it.';
+      return;
+    }
+    const startMinute = U.parseTime(start);
+    const end = startMinute == null ? '' : U.timeLabel(startMinute + ctx.options.session.duration);
+    preview.textContent = 'Will move to ' + dateLabel + ', ' + start + '–' + end + '.';
+  }
+
+  function clearDropPreview() {
+    if (!dragState) return;
+    if (dragState.previewEl && dragState.previewEl.parentNode) dragState.previewEl.parentNode.removeChild(dragState.previewEl);
+    dragState.previewEl = null;
+    if (dragState.lastDay) {
+      dragState.lastDay.classList.remove('is-drop-target', 'is-drop-invalid');
+      dragState.lastDay = null;
+    }
+    dragState.dropDate = null;
+    dragState.dropStart = null;
+  }
+
+  function cleanupDrag() {
+    if (!dragState) return;
+    const d = dragState;
+    clearDropPreview();
+    document.removeEventListener('pointermove', onDragMove, true);
+    document.removeEventListener('pointerup', onDragEnd, true);
+    document.removeEventListener('pointercancel', onDragCancel, true);
+    document.removeEventListener('keydown', onDragKey, true);
+    if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+    if (d.sourceEl) d.sourceEl.classList.remove('is-drag-source');
+    document.querySelectorAll('.plan-day.drop-available').forEach(day => day.classList.remove('drop-available'));
+    document.body.classList.remove('is-dragging-session');
+    dragState = null;
+  }
+
+  function onDragStart(event) {
+    const handle = event.target.closest('[data-drag-handle]');
+    if (!handle || !state || !state.plan) return;
+    if (event.pointerType === 'touch') return;
+    if (typeof event.button === 'number' && event.button !== 0) return;
+    if (dragState) return;
+    const row = handle.closest('.plan-session');
+    if (!row) return;
+    const sessionId = row.dataset.sessionId;
+    const result = RT.planner.moveOptions(state, sessionId);
+    if (!result.ok) return;
+    const session = state.plan.sessions.find(item => item.id === sessionId);
+    if (!session) return;
+    event.preventDefault();
+    const topic = state.topics.find(item => item.id === session.topicId);
+    const ghost = document.createElement('div');
+    ghost.className = 'drag-ghost';
+    ghost.innerHTML = '<strong>' + esc(topic ? topic.name : 'Session') + '</strong><span>' + esc(session.start + '–' + session.end + ' · ' + U.minutesLabel(result.session.duration)) + '</span>';
+    ghost.style.transform = 'translate3d(' + (event.clientX + 14) + 'px,' + (event.clientY + 14) + 'px,0)';
+    document.body.appendChild(ghost);
+    dragState = {
+      sessionId,
+      session,
+      options: result,
+      pointerId: event.pointerId,
+      sourceEl: row,
+      ghost,
+      lastDay: null,
+      previewEl: null,
+      dropDate: null,
+      dropStart: null
+    };
+    const validDates = new Set(result.dates.map(item => item.date));
+    document.querySelectorAll('.plan-day').forEach(day => {
+      if (validDates.has(day.dataset.date)) day.classList.add('drop-available');
+    });
+    row.classList.add('is-drag-source');
+    document.body.classList.add('is-dragging-session');
+    document.addEventListener('pointermove', onDragMove, true);
+    document.addEventListener('pointerup', onDragEnd, true);
+    document.addEventListener('pointercancel', onDragCancel, true);
+    document.addEventListener('keydown', onDragKey, true);
+  }
+
+  function updateDropTarget(clientX, clientY) {
+    const d = dragState;
+    if (!d) return;
+    const el = document.elementFromPoint(clientX, clientY);
+    const day = el ? el.closest('.plan-day') : null;
+    if (day === d.lastDay) return;
+    clearDropPreview();
+    if (!day) return;
+    d.lastDay = day;
+    const date = day.dataset.date;
+    const entry = d.options.dates.find(item => item.date === date);
+    if (!entry) {
+      day.classList.add('is-drop-invalid');
+      return;
+    }
+    day.classList.add('is-drop-target');
+    const duration = d.options.session.duration;
+    const preview = document.createElement('div');
+    preview.className = 'drop-preview';
+    if (date === d.session.date) {
+      d.dropDate = date;
+      d.dropStart = d.session.start;
+      preview.innerHTML = '<strong>Same day</strong><span>Use Move to change the time.</span>';
+    } else {
+      const start = RT.planner.preferredStartTime(entry.times, d.session.start);
+      const startMinute = U.parseTime(start);
+      const end = startMinute == null ? '' : U.timeLabel(startMinute + duration);
+      d.dropDate = date;
+      d.dropStart = start;
+      preview.innerHTML = '<strong>Drop to move here</strong><span>' + esc(start + '–' + end) + '</span>';
+    }
+    const body = day.querySelector('.plan-day-body');
+    if (body) body.appendChild(preview);
+    else day.appendChild(preview);
+    d.previewEl = preview;
+  }
+
+  function onDragMove(event) {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    event.preventDefault();
+    dragState.ghost.style.transform = 'translate3d(' + (event.clientX + 14) + 'px,' + (event.clientY + 14) + 'px,0)';
+    updateDropTarget(event.clientX, event.clientY);
+  }
+
+  function onDragEnd(event) {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    event.preventDefault();
+    const d = dragState;
+    const dropDate = d.dropDate;
+    const dropStart = d.dropStart;
+    const sessionId = d.sessionId;
+    const originalDate = d.session.date;
+    const droppedOnInvalidDay = !dropDate && !!d.lastDay && d.lastDay.classList.contains('is-drop-invalid');
+    cleanupDrag();
+    if (!dropDate) {
+      if (droppedOnInvalidDay) toast('That day has no free slot for this session. Use Move to see valid days.', 5200);
+      return;
+    }
+    if (dropDate === originalDate) {
+      toast('That session is already on this day. Use Move to change its time.');
+      return;
+    }
+    const result = RT.planner.moveSession(state, sessionId, { date: dropDate, start: dropStart });
+    if (!result.ok) {
+      toast(result.error || 'That session could not be moved.', 6000);
+      return;
+    }
+    const topic = state.topics.find(item => item.id === result.session.topicId);
+    const name = topic ? topic.name : 'Session';
+    save();
+    renderAll();
+    toast('Moved ' + name + ' to ' + dateOptionLabel(result.session.date).replace(' · ', ' ') + ', ' + result.session.start + '–' + result.session.end + '.', 5200);
+  }
+
+  function onDragCancel(event) {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    cleanupDrag();
+  }
+
+  function onDragKey(event) {
+    if (!dragState || event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    cleanupDrag();
   }
 
   function renderTopics() {
@@ -6813,24 +8421,206 @@ html.intro-active { overflow: hidden; }
     const today = U.todayKey();
     if (!state.events.length) {
       $('exams-list').innerHTML = '<div class="empty"><strong>No exam dates yet</strong><span>Add mocks, final papers or deadlines. A date is enough to start.</span><button class="btn primary small" type="button" data-action="add-event">Add exam or deadline</button></div>';
+    } else {
+      const events = state.events.slice().sort((a, b) => a.date.localeCompare(b.date));
+      $('exams-list').innerHTML = events.map((event, index) => {
+        const days = U.daysBetween(today, event.date);
+        const type = RT.EVENT_TYPES.find(t => t.value === event.type);
+        const when = event.start ? ' · ' + event.start : '';
+        return '<div class="list-row" style="--i:' + index + ';' + (days < 0 ? 'opacity:.62;' : '') + '">' + dateBlock(event.date) +
+          '<div class="list-row-main"><strong>' + esc(event.title) + '</strong><span>' + esc(subjectName(event.subjectId)) + ' · ' + esc(type ? type.label : 'Other') + when + (event.location ? ' · ' + esc(event.location) : '') + '</span></div>' +
+          '<div class="list-row-end"><span class="pill ' + (days >= 0 && days <= 14 ? 'mid' : '') + '">' + esc(countdown(event.date)) + '</span>' +
+          '<div class="list-actions"><button class="btn danger small" type="button" data-action="remove-event" data-id="' + esc(event.id) + '">Remove</button></div></div></div>';
+      }).join('');
+    }
+    renderAttempts();
+  }
+
+  function attemptScoreText(attempt) {
+    if (!(attempt.maxScore > 0) || attempt.score == null) return 'Unscored';
+    const pct = Math.round((attempt.score / attempt.maxScore) * 100);
+    return attempt.score + ' / ' + attempt.maxScore + ' · ' + pct + '%';
+  }
+
+  function renderAttempts() {
+    const attempts = state.attempts.slice().sort((a, b) =>
+      String(b.date).localeCompare(String(a.date)) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')) || String(b.id).localeCompare(String(a.id))
+    );
+    const scored = attempts.filter(item => item.maxScore > 0 && item.score != null);
+    const scoreSum = scored.reduce((total, item) => total + item.score, 0);
+    const maxSum = scored.reduce((total, item) => total + item.maxScore, 0);
+    const unscored = attempts.length - scored.length;
+    const summaryBits = [];
+    if (attempts.length) {
+      summaryBits.push(attempts.length + ' attempt' + (attempts.length === 1 ? '' : 's'));
+      if (maxSum > 0) summaryBits.push(Math.round((scoreSum / maxSum) * 100) + '% weighted average');
+      const latest = scored.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0];
+      if (latest) summaryBits.push('latest ' + latest.score + '/' + latest.maxScore);
+      if (unscored) summaryBits.push(unscored + ' unscored');
+    }
+    $('attempts-summary').textContent = attempts.length ? summaryBits.join(' · ') : 'No past-paper attempts yet.';
+    if (!attempts.length) {
+      $('attempts-list').innerHTML = '<div class="empty"><strong>No past-paper attempts yet</strong><span>Record each paper you sit with its score and a short reflection so patterns show up over time.</span>' +
+        '<button class="btn primary small" type="button" data-action="add-attempt">Add past-paper attempt</button></div>';
       return;
     }
-    const events = state.events.slice().sort((a, b) => a.date.localeCompare(b.date));
-    $('exams-list').innerHTML = events.map((event, index) => {
-      const days = U.daysBetween(today, event.date);
-      const type = RT.EVENT_TYPES.find(t => t.value === event.type);
-      const when = event.start ? ' · ' + event.start : '';
-      return '<div class="list-row" style="--i:' + index + ';' + (days < 0 ? 'opacity:.62;' : '') + '">' + dateBlock(event.date) +
-        '<div class="list-row-main"><strong>' + esc(event.title) + '</strong><span>' + esc(subjectName(event.subjectId)) + ' · ' + esc(type ? type.label : 'Other') + when + (event.location ? ' · ' + esc(event.location) : '') + '</span></div>' +
-        '<div class="list-row-end"><span class="pill ' + (days >= 0 && days <= 14 ? 'mid' : '') + '">' + esc(countdown(event.date)) + '</span>' +
-        '<div class="list-actions"><button class="btn danger small" type="button" data-action="remove-event" data-id="' + esc(event.id) + '">Remove</button></div></div></div>';
+    $('attempts-list').innerHTML = attempts.map((attempt, index) => {
+      const hasScore = attempt.maxScore > 0 && attempt.score != null;
+      const pct = hasScore ? attempt.score / attempt.maxScore : null;
+      const tone = pct == null ? '' : (pct >= 0.7 ? 'high' : (pct >= 0.5 ? 'mid' : 'low'));
+      const meta = [subjectName(attempt.subjectId), U.formatDate(attempt.date, { day: 'numeric', month: 'short', year: 'numeric' })];
+      if (attempt.minutes) meta.push(attempt.minutes + ' min');
+      if (attempt.grade) meta.push('Grade ' + attempt.grade);
+      const notes = attempt.notes ? '<p class="attempt-notes">' + esc(attempt.notes) + '</p>' : '';
+      return '<div class="list-row attempt-row" style="--i:' + index + '">' + dateBlock(attempt.date) +
+        '<div class="list-row-main"><strong>' + esc(attempt.paper || 'Untitled paper') + '</strong><span>' + esc(meta.join(' · ')) + '</span>' + notes + '</div>' +
+        '<div class="list-row-end"><span class="pill ' + tone + '">' + esc(attemptScoreText(attempt)) + '</span>' +
+        '<div class="list-actions"><button class="btn ghost small" type="button" data-action="edit-attempt" data-id="' + esc(attempt.id) + '">Edit</button>' +
+        '<button class="btn danger small" type="button" data-action="remove-attempt" data-id="' + esc(attempt.id) + '">Remove</button></div></div></div>';
     }).join('');
   }
 
+  function clearAttemptErrors() {
+    ['attempt-paper', 'attempt-date', 'attempt-minutes', 'attempt-grade', 'attempt-score', 'attempt-max', 'attempt-notes'].forEach(id => {
+      const input = $(id);
+      if (input) input.removeAttribute('aria-invalid');
+    });
+    ['attempt-error', 'attempt-paper-error', 'attempt-date-error', 'attempt-minutes-error', 'attempt-grade-error', 'attempt-score-error', 'attempt-notes-error'].forEach(id => {
+      const el = $(id);
+      if (el) el.textContent = '';
+    });
+  }
+
+  function openAttemptDialog(attempt) {
+    ui.editingAttempt = attempt || null;
+    clearAttemptErrors();
+    $('attempt-dialog-title').textContent = attempt ? 'Edit past-paper attempt' : 'Add past-paper attempt';
+    $('attempt-submit').textContent = attempt ? 'Save changes' : 'Add attempt';
+    $('attempt-paper').value = attempt ? attempt.paper : '';
+    $('attempt-subject').innerHTML = subjectOptions(attempt ? attempt.subjectId : '', null);
+    $('attempt-date').value = attempt ? attempt.date : U.todayKey();
+    $('attempt-date').max = U.todayKey();
+    $('attempt-minutes').value = attempt && attempt.minutes != null ? String(attempt.minutes) : '';
+    $('attempt-grade').value = attempt ? attempt.grade : '';
+    $('attempt-score').value = attempt && attempt.score != null ? String(attempt.score) : '';
+    $('attempt-max').value = attempt && attempt.maxScore != null ? String(attempt.maxScore) : '';
+    $('attempt-notes').value = attempt ? attempt.notes : '';
+    openDialog('attempt-dialog');
+    setTimeout(() => $('attempt-paper').focus(), 40);
+  }
+
+  function chartEmpty(title, body, action, label) {
+    return '<div class="empty chart-empty"><strong>' + esc(title) + '</strong><span>' + esc(body) + '</span>' +
+      (action ? '<button class="btn primary small" type="button" data-action="' + esc(action) + '">' + esc(label) + '</button>' : '') + '</div>';
+  }
+
+  function renderStudyTrend(agg) {
+    const study = agg.study;
+    if (!study.hasData) {
+      $('trend-summary').textContent = 'No study logged in this period.';
+      $('trend-chart').innerHTML = chartEmpty('No study in this period', 'Log a session and the trend will build here week by week.', 'open-log', 'Log study');
+      return;
+    }
+    $('trend-summary').textContent = U.minutesLabel(study.totalMinutes) + ' across ' + study.totalLogs + ' log' + (study.totalLogs === 1 ? '' : 's') + ' · ' + (agg.bucketKind === 'week' ? 'weekly' : 'monthly') + ' buckets';
+    const max = Math.max(1, study.maxMinutes);
+    const bars = study.buckets.map(bucket => {
+      const ratio = bucket.minutes / max;
+      const title = bucket.title + ': ' + U.minutesLabel(bucket.minutes) + ' across ' + bucket.count + ' log' + (bucket.count === 1 ? '' : 's');
+      return '<div class="chart-col' + (bucket.minutes === 0 ? ' is-zero' : '') + '" title="' + esc(title) + '">' +
+        '<span class="chart-value">' + esc(bucket.minutes ? U.minutesLabel(bucket.minutes) : '') + '</span>' +
+        '<div class="chart-track"><div class="chart-fill" style="--h:' + ratio.toFixed(3) + '"></div></div>' +
+        '<span class="chart-label">' + esc(bucket.label) + '</span></div>';
+    }).join('');
+    const rows = study.buckets.map(bucket =>
+      '<tr><th scope="row">' + esc(bucket.title) + '</th><td>' + esc(U.minutesLabel(bucket.minutes)) + '</td><td>' + bucket.count + '</td></tr>'
+    ).join('');
+    $('trend-chart').innerHTML =
+      '<div class="chart-bars" role="img" aria-label="' + esc((agg.bucketKind === 'week' ? 'Weekly' : 'Monthly') + ' study time. Total ' + U.minutesLabel(study.totalMinutes) + ' across ' + study.totalLogs + ' logs.') + '">' + bars + '</div>' +
+      '<details class="chart-details"><summary>View study trend data table</summary>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Period</th><th scope="col">Study time</th><th scope="col">Logs</th></tr></thead><tbody>' + rows + '</tbody></table></div></details>';
+  }
+
+  function renderSubjectBalance(agg) {
+    const subjects = agg.study.subjects;
+    $('subject-chart-summary').textContent = subjects.length
+      ? subjects.length + ' subject' + (subjects.length === 1 ? '' : 's') + ' with logged time'
+      : 'No logged study in this period.';
+    if (!subjects.length) {
+      $('subject-chart').innerHTML = chartEmpty('No subject balance yet', 'Study logs are grouped by the topic\'s subject so you can see where your time goes.', 'open-log', 'Log study');
+      return;
+    }
+    const segments = subjects.map(item =>
+      '<span class="stack-seg" style="--w:' + item.pct.toFixed(4) + ';background:' + esc(item.color) + '" title="' + esc(item.name + ': ' + Math.round(item.pct * 100) + '%') + '"></span>'
+    ).join('');
+    const legend = subjects.map(item =>
+      '<li><span class="legend-dot" style="background:' + esc(item.color) + '" aria-hidden="true"></span>' +
+      '<span class="legend-name">' + esc(item.name) + '</span>' +
+      '<span class="legend-meta">' + esc(U.minutesLabel(item.minutes)) + ' · ' + Math.round(item.pct * 100) + '%</span></li>'
+    ).join('');
+    const label = subjects.map(item => item.name + ' ' + Math.round(item.pct * 100) + '%').join(', ');
+    const rows = subjects.map(item =>
+      '<tr><th scope="row"><span class="legend-dot" style="background:' + esc(item.color) + '" aria-hidden="true"></span>' + esc(item.name) + '</th><td>' + esc(U.minutesLabel(item.minutes)) + '</td><td>' + Math.round(item.pct * 100) + '%</td></tr>'
+    ).join('');
+    $('subject-chart').innerHTML =
+      '<div class="stack-bar" role="img" aria-label="Subject balance: ' + esc(label) + '">' + segments + '</div>' +
+      '<ul class="legend-list">' + legend + '</ul>' +
+      '<details class="chart-details"><summary>View subject balance data table</summary>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Subject</th><th scope="col">Time</th><th scope="col">Share</th></tr></thead><tbody>' + rows + '</tbody></table></div></details>';
+  }
+
+  function renderPaperScores(agg) {
+    const papers = agg.papers;
+    if (!papers.hasData) {
+      $('paper-chart-summary').textContent = 'No attempts in this period.';
+      $('paper-chart').innerHTML = chartEmpty('No past-paper attempts in this period', 'Add a paper you have sat with its score to see progress over time.', 'add-attempt', 'Add past-paper attempt');
+      return;
+    }
+    if (!papers.hasScores) {
+      $('paper-chart-summary').textContent = papers.totalAttempts + ' attempt' + (papers.totalAttempts === 1 ? '' : 's') + ' · no scores recorded yet';
+      $('paper-chart').innerHTML = chartEmpty('No scores recorded yet', 'Edit an attempt to add a score and maximum mark, and the chart will fill in.', 'add-attempt', 'Add past-paper attempt');
+      return;
+    }
+    $('paper-chart-summary').textContent = papers.scoredCount + ' scored attempt' + (papers.scoredCount === 1 ? '' : 's') + ' · ' +
+      Math.round(papers.weightedPct * 100) + '% weighted average' + (papers.unscoredCount ? ' · ' + papers.unscoredCount + ' unscored' : '');
+    const bars = papers.buckets.map(bucket => {
+      const hasPct = bucket.pct != null;
+      const title = bucket.title + ': ' + (hasPct
+        ? Math.round(bucket.pct * 100) + '% from ' + bucket.scored + ' scored attempt' + (bucket.scored === 1 ? '' : 's')
+        : (bucket.attempts ? 'no scores' : 'no attempts'));
+      return '<div class="chart-col paper-col' + (hasPct ? '' : ' is-zero') + '" title="' + esc(title) + '">' +
+        '<span class="chart-value">' + esc(hasPct ? Math.round(bucket.pct * 100) + '%' : '') + '</span>' +
+        '<div class="chart-track"><div class="chart-fill" style="--h:' + (hasPct ? Math.max(0, Math.min(1, bucket.pct)).toFixed(3) : '0') + '"></div></div>' +
+        '<span class="chart-label">' + esc(bucket.label) + '</span></div>';
+    }).join('');
+    const rows = papers.buckets.map(bucket => {
+      const scoreText = bucket.scored ? bucket.scoreSum + ' / ' + bucket.maxSum : '—';
+      const pctText = bucket.pct != null ? Math.round(bucket.pct * 100) + '%' : '—';
+      return '<tr><th scope="row">' + esc(bucket.title) + '</th><td>' + bucket.attempts + '</td><td>' + bucket.scored + '</td><td>' + scoreText + '</td><td>' + pctText + '</td></tr>';
+    }).join('');
+    $('paper-chart').innerHTML =
+      '<div class="chart-bars chart-bars-papers" role="img" aria-label="' + esc('Past-paper scores. ' + papers.scoredCount + ' scored attempts, weighted average ' + Math.round(papers.weightedPct * 100) + '%.') + '">' + bars + '</div>' +
+      '<details class="chart-details"><summary>View past-paper score data table</summary>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Period</th><th scope="col">Attempts</th><th scope="col">Scored</th><th scope="col">Marks</th><th scope="col">Score</th></tr></thead><tbody>' + rows + '</tbody></table></div></details>';
+  }
+
   function renderInsights() {
+    const range = RT.insights.normaliseRange(ui.insightRange);
+    ui.insightRange = range;
+    document.querySelectorAll('#insight-range [data-insight-range]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.insightRange === range));
+    });
+    const today = U.todayKey();
+    const agg = RT.insights.aggregate(state, { range, today });
+    $('insight-range-note').textContent = range === 'all'
+      ? 'Monthly buckets from your earliest logged study or past-paper attempt.'
+      : (range === '12w' ? 'Weekly buckets (Monday to Sunday) for the last 12 weeks.' : 'Weekly buckets (Monday to Sunday) for the last 4 weeks.');
+    renderStudyTrend(agg);
+    renderSubjectBalance(agg);
+    renderPaperScores(agg);
+
     const total = state.logs.reduce((n, l) => n + l.minutes, 0);
     const last7 = state.logs.filter(l => {
-      const days = U.daysBetween(l.date, U.todayKey());
+      const days = U.daysBetween(l.date, today);
       return days != null && days >= 0 && days <= 6;
     }).reduce((n, l) => n + l.minutes, 0);
     const activeTopics = state.topics.filter(topic => !topic.archived);
@@ -6876,6 +8666,7 @@ html.intro-active { overflow: hidden; }
     updateThemeUI();
     const study = state.settings.study;
     $('cutoff').value = study.cutoff;
+    $('horizonDays').value = study.horizonDays === 30 ? '30' : '14';
     $('breakMinutes').value = study.breakMinutes;
     $('minSession').value = study.minSession;
     $('maxSession').value = study.maxSession;
@@ -6924,10 +8715,34 @@ html.intro-active { overflow: hidden; }
     });
   }
 
+  function syncReviewFields() {
+    const toggle = $('topic-review-enabled');
+    if (!toggle) return;
+    const enabled = toggle.checked;
+    const fields = $('topic-review-fields');
+    if (fields) fields.hidden = !enabled;
+    ['topic-review-gaps', 'topic-review-minutes', 'topic-review-anchor'].forEach(id => {
+      const input = $(id);
+      if (input) input.disabled = !enabled;
+    });
+  }
+
+  function clearReviewErrors() {
+    ['topic-review-gaps-error', 'topic-review-minutes-error', 'topic-review-anchor-error'].forEach(id => {
+      const el = $(id);
+      if (el) el.textContent = '';
+    });
+    ['topic-review-gaps', 'topic-review-minutes', 'topic-review-anchor'].forEach(id => {
+      const input = $(id);
+      if (input) input.removeAttribute('aria-invalid');
+    });
+  }
+
   function openTopicDialog(topic) {
     ui.editingTopic = topic || null;
     ui.topicConfidence = topic ? topic.confidence : 0;
     clearFieldErrors();
+    clearReviewErrors();
     $('topic-dialog-title').textContent = topic ? 'Edit topic' : 'Add topic';
     $('topic-submit').textContent = topic ? 'Save changes' : 'Add topic';
     $('topic-name').value = topic ? topic.name : '';
@@ -6935,6 +8750,12 @@ html.intro-active { overflow: hidden; }
     $('topic-minutes').value = topic ? topic.targetMinutes : 45;
     $('topic-paper').value = topic ? topic.paper : '';
     $('topic-spec').value = topic ? topic.specRef : '';
+    const review = topic && topic.review ? topic.review : M.DEFAULT_REVIEW;
+    $('topic-review-enabled').checked = !!review.enabled;
+    $('topic-review-gaps').value = M.normaliseGaps(review.gaps).join(', ');
+    $('topic-review-minutes').value = String(review.minutes || 20);
+    $('topic-review-anchor').value = review.anchor || '';
+    syncReviewFields();
     setTopicConfidence(ui.topicConfidence);
     openDialog('topic-dialog');
     setTimeout(() => $('topic-name').focus(), 40);
@@ -7087,6 +8908,8 @@ html.intro-active { overflow: hidden; }
             return;
           }
           state = next;
+          applyPalette(state.settings.palette || 'slate', { persist: false });
+          try { localStorage.setItem(PALETTE_KEY, state.settings.palette || 'slate'); } catch (error) {}
           applyTheme(state.settings.appearance || 'system', { animate: true });
           save();
           renderAll();
@@ -7477,8 +9300,11 @@ html.intro-active { overflow: hidden; }
     try { await RT.account.signOut(); } catch (error) { signOutError = error; }
     if (RT.store.read(RT.account.AUTH_KEY)) RT.store.remove(RT.account.AUTH_KEY);
     const keepTheme = themeChoice();
+    const keepPalette = paletteChoice();
     state = M.createState();
     state.settings.appearance = keepTheme;
+    state.settings.palette = keepPalette;
+    applyPalette(keepPalette, { persist: false });
     applyTheme(keepTheme, { persist: false });
     saveLocalOnly();
     renderAll();
@@ -7768,7 +9594,10 @@ html.intro-active { overflow: hidden; }
   function applyRemoteState(next) {
     state = next;
     const keepTheme = themeChoice();
+    const keepPalette = paletteChoice();
     state.settings.appearance = keepTheme;
+    state.settings.palette = keepPalette;
+    applyPalette(keepPalette, { persist: false });
     applyTheme(keepTheme, { persist: false });
     saveLocalOnly();
     renderAll();
@@ -7973,6 +9802,12 @@ html.intro-active { overflow: hidden; }
       });
       return;
     }
+    const rangeButton = event.target.closest('[data-insight-range]');
+    if (rangeButton) {
+      ui.insightRange = RT.insights.normaliseRange(rangeButton.dataset.insightRange);
+      renderInsights();
+      return;
+    }
 
     const actionButton = event.target.closest('[data-action]');
     if (!actionButton) return;
@@ -7989,6 +9824,10 @@ html.intro-active { overflow: hidden; }
       const choice = actionButton.dataset.themeChoice;
       applyTheme(choice, { animate: true, origin: actionButton });
       toast(choice === 'system' ? 'Following your device theme.' : (choice === 'dark' ? 'Dark theme on.' : 'Light theme on.'));
+    } else if (action === 'set-palette') {
+      const palette = PALETTE_CHOICES.includes(actionButton.dataset.palette) ? actionButton.dataset.palette : 'slate';
+      applyPalette(palette, { animate: true, origin: actionButton });
+      toast('Colour palette: ' + (PALETTE_LABELS[palette] || 'Slate') + '.');
     } else if (action === 'build-plan') {
       buildPlan();
     } else if (action === 'open-log') {
@@ -8015,6 +9854,8 @@ html.intro-active { overflow: hidden; }
       logFocusResult();
     } else if (action === 'log-session') {
       openLogDialog({ sessionId: id });
+    } else if (action === 'move-session') {
+      openMoveDialog(id);
     } else if (action === 'log-review') {
       openLogDialog({ reviewId: id });
     } else if (action === 'skip-session' || action === 'restore-session') {
@@ -8084,6 +9925,26 @@ html.intro-active { overflow: hidden; }
       });
     } else if (action === 'add-event') {
       openEventDialog(null);
+    } else if (action === 'add-attempt') {
+      openAttemptDialog(null);
+    } else if (action === 'edit-attempt') {
+      const attempt = state.attempts.find(item => item.id === id);
+      if (attempt) openAttemptDialog(attempt);
+    } else if (action === 'remove-attempt') {
+      const attempt = state.attempts.find(item => item.id === id);
+      if (!attempt) return;
+      showConfirm({
+        title: 'Remove this attempt?',
+        body: '“' + (attempt.paper || 'Untitled paper') + '” and its score and notes will be removed. Your study logs and topics are untouched.',
+        confirmLabel: 'Remove attempt',
+        danger: true,
+        run() {
+          state.attempts = state.attempts.filter(item => item.id !== id);
+          save();
+          renderAll();
+          toast('Past-paper attempt removed.');
+        }
+      });
     } else if (action === 'remove-event') {
       const item = state.events.find(e => e.id === id);
       if (!item) return;
@@ -8141,8 +10002,11 @@ html.intro-active { overflow: hidden; }
           }
           RT.store.clearAll();
           const keepTheme = themeChoice();
+          const keepPalette = paletteChoice();
           state = M.createState();
           state.settings.appearance = keepTheme;
+          state.settings.palette = keepPalette;
+          applyPalette(keepPalette, { persist: false });
           applyTheme(keepTheme, { persist: false });
           save();
           renderAll();
@@ -8217,25 +10081,17 @@ html.intro-active { overflow: hidden; }
       };
       state.logs.push(log);
       state.logs.sort((a, b) => a.date.localeCompare(b.date) || String(a.createdAt).localeCompare(String(b.createdAt)));
-      if (session) {
-        session.status = 'done';
-        const reviewId = session.reviewId || ctx.reviewId;
-        if (reviewId) {
-          const review = state.reviews.find(item => item.id === reviewId);
-          if (review && review.status === 'pending') {
-            review.status = 'done';
-            review.completedOn = date;
-            review.logId = log.id;
-          }
-        }
-      } else if (ctx.reviewId) {
-        const review = state.reviews.find(item => item.id === ctx.reviewId);
+      if (session) session.status = 'done';
+      const reviewId = session ? (session.reviewId || ctx.reviewId) : ctx.reviewId;
+      let completedReview = null;
+      if (reviewId) {
+        const review = state.reviews.find(item => item.id === reviewId);
         if (review && review.status === 'pending') {
-          review.status = 'done';
-          review.completedOn = date;
-          review.logId = log.id;
+          const done = M.completeReview(state, reviewId, { completedOn: date, logId: log.id, now: stamp });
+          completedReview = done.review;
         }
       }
+      M.ensureTopicReview(state, topic.id, { studyDate: date, now: stamp });
       topic.confidence = confidenceAfter;
       topic.updatedAt = stamp;
       if (!topic.lastStudiedOn || date > topic.lastStudiedOn) topic.lastStudiedOn = date;
@@ -8251,17 +10107,164 @@ html.intro-active { overflow: hidden; }
         if (todays.length && !remaining) message = 'Logged ' + U.minutesLabel(minutes) + ' for ' + topic.name + '. Today\'s plan is complete.';
         else if (remaining) message += ' ' + remaining + ' session' + (remaining === 1 ? '' : 's') + ' left on today\'s plan.';
       }
+      if (completedReview) {
+        const next = state.reviews.find(item => item.topicId === topic.id && item.status === 'pending');
+        if (next) message += ' Next review due ' + U.formatDate(next.due, { day: 'numeric', month: 'short' }) + '.';
+      }
       toast(message, 5200);
+      return;
+    }
+
+    if (form.id === 'move-form') {
+      event.preventDefault();
+      const ctx = ui.moveContext;
+      if (!ctx) {
+        closeDialog('move-dialog');
+        return;
+      }
+      const date = $('move-date').value;
+      const start = $('move-start').value;
+      const result = RT.planner.moveSession(state, ctx.sessionId, { date, start });
+      if (!result.ok) {
+        $('move-error').textContent = result.error || 'Choose a valid day and start time.';
+        if (!ctx.options.dates.some(item => item.date === date)) $('move-date').focus();
+        else $('move-start').focus();
+        return;
+      }
+      const session = result.session;
+      const topic = state.topics.find(item => item.id === session.topicId);
+      const name = topic ? topic.name : 'That session';
+      ui.moveContext = null;
+      closeDialog('move-dialog');
+      if (result.unchanged) {
+        toast('That session is already at that time.');
+        return;
+      }
+      save();
+      renderAll();
+      toast('Moved ' + name + ' to ' + dateOptionLabel(session.date).replace(' · ', ' ') + ', ' + session.start + '–' + session.end + '.', 5200);
+      return;
+    }
+
+    if (form.id === 'attempt-form') {
+      event.preventDefault();
+      clearAttemptErrors();
+      const fail = (errorId, inputId, message) => {
+        const error = $(errorId);
+        const input = $(inputId);
+        if (error) error.textContent = message;
+        if (input) {
+          input.setAttribute('aria-invalid', 'true');
+          input.focus();
+        }
+      };
+      const paper = $('attempt-paper').value.trim().slice(0, 120);
+      if (!paper) return fail('attempt-paper-error', 'attempt-paper', 'Give the paper a title.');
+      const date = $('attempt-date').value;
+      const today = U.todayKey();
+      if (!U.isDateKey(date)) return fail('attempt-date-error', 'attempt-date', 'Choose a valid date.');
+      if (date > today) return fail('attempt-date-error', 'attempt-date', 'The date sat cannot be in the future.');
+      const rawMinutes = $('attempt-minutes').value.trim();
+      let minutes = null;
+      if (rawMinutes !== '') {
+        const n = Number(rawMinutes);
+        if (!Number.isFinite(n) || Math.round(n) !== n || n < 1 || n > 600) {
+          return fail('attempt-minutes-error', 'attempt-minutes', 'Enter a whole number of minutes between 1 and 600, or leave it blank.');
+        }
+        minutes = Math.round(n);
+      }
+      const rawScore = $('attempt-score').value.trim();
+      const rawMax = $('attempt-max').value.trim();
+      let score = null;
+      let maxScore = null;
+      if ((rawScore === '') !== (rawMax === '')) {
+        return fail('attempt-score-error', rawScore === '' ? 'attempt-score' : 'attempt-max', 'Enter both a score and the maximum mark, or leave both blank.');
+      }
+      if (rawScore !== '') {
+        const s = Number(rawScore);
+        const m = Number(rawMax);
+        if (!Number.isFinite(s) || Math.round(s) !== s || !Number.isFinite(m) || Math.round(m) !== m) {
+          return fail('attempt-score-error', 'attempt-score', 'Score and maximum mark must be whole numbers.');
+        }
+        if (m < 1) return fail('attempt-score-error', 'attempt-max', 'The maximum mark must be at least 1.');
+        if (s < 0) return fail('attempt-score-error', 'attempt-score', 'The score cannot be negative.');
+        if (s > m) return fail('attempt-score-error', 'attempt-score', 'The score cannot be higher than the maximum mark.');
+        score = Math.round(s);
+        maxScore = Math.round(m);
+      }
+      const grade = $('attempt-grade').value.trim().slice(0, 20);
+      const notes = $('attempt-notes').value.trim().slice(0, 400);
+      const stamp = new Date().toISOString();
+      const values = {
+        paper,
+        subjectId: $('attempt-subject').value || null,
+        date,
+        minutes,
+        score,
+        maxScore,
+        grade,
+        notes,
+        updatedAt: stamp
+      };
+      if (ui.editingAttempt) {
+        Object.assign(ui.editingAttempt, values);
+        toast('Attempt updated.');
+      } else {
+        state.attempts.push(Object.assign({ id: U.uid('att'), createdAt: stamp }, values));
+        toast('Past-paper attempt added.');
+      }
+      ui.editingAttempt = null;
+      save();
+      closeDialog('attempt-dialog');
+      renderAll();
       return;
     }
 
     if (form.id === 'topic-form') {
       event.preventDefault();
       clearFieldErrors();
+      clearReviewErrors();
       const name = $('topic-name').value.trim();
       const minutes = Math.round(Number($('topic-minutes').value));
       if (!name) return setError('topic-name-error', 'topic-name', 'Give the topic a name.');
       if (!(minutes >= 5 && minutes <= 600)) return setError('topic-minutes-error', 'topic-minutes', 'Choose between 5 and 600 minutes.');
+      const reviewEnabled = $('topic-review-enabled').checked;
+      const existingReview = ui.editingTopic && ui.editingTopic.review ? ui.editingTopic.review : M.DEFAULT_REVIEW;
+      let review = {
+        enabled: reviewEnabled,
+        gaps: M.normaliseGaps(existingReview.gaps),
+        minutes: existingReview.minutes || M.DEFAULT_REVIEW.minutes,
+        anchor: existingReview.anchor || null
+      };
+      if (reviewEnabled) {
+        const parsedGaps = M.parseReviewGaps($('topic-review-gaps').value);
+        if (!parsedGaps.ok) {
+          return setError('topic-review-gaps-error', 'topic-review-gaps', parsedGaps.error);
+        }
+        const rawReviewMinutes = Number($('topic-review-minutes').value);
+        if (!Number.isFinite(rawReviewMinutes) || Math.round(rawReviewMinutes) !== rawReviewMinutes || rawReviewMinutes < 5 || rawReviewMinutes > 120) {
+          return setError('topic-review-minutes-error', 'topic-review-minutes', 'Choose a whole number of minutes between 5 and 120.');
+        }
+        const anchorValue = $('topic-review-anchor').value;
+        if (anchorValue && !U.isDateKey(anchorValue)) {
+          return setError('topic-review-anchor-error', 'topic-review-anchor', 'Choose a valid anchor date or leave it blank.');
+        }
+        review = {
+          enabled: true,
+          gaps: parsedGaps.gaps,
+          minutes: Math.round(rawReviewMinutes),
+          anchor: anchorValue || null
+        };
+      } else {
+        const parsedGaps = M.parseReviewGaps($('topic-review-gaps').value);
+        if (parsedGaps.ok) review.gaps = parsedGaps.gaps;
+        const rawReviewMinutes = Number($('topic-review-minutes').value);
+        if (Number.isFinite(rawReviewMinutes) && Math.round(rawReviewMinutes) === rawReviewMinutes && rawReviewMinutes >= 5 && rawReviewMinutes <= 120) {
+          review.minutes = Math.round(rawReviewMinutes);
+        }
+        const anchorValue = $('topic-review-anchor').value;
+        review.anchor = anchorValue && U.isDateKey(anchorValue) ? anchorValue : null;
+      }
       const values = {
         name,
         subjectId: $('topic-subject').value || null,
@@ -8269,25 +10272,39 @@ html.intro-active { overflow: hidden; }
         paper: $('topic-paper').value.trim(),
         specRef: $('topic-spec').value.trim(),
         confidence: ui.topicConfidence,
+        review,
         updatedAt: new Date().toISOString()
       };
+      let topic;
       if (ui.editingTopic) {
-        Object.assign(ui.editingTopic, values);
+        topic = ui.editingTopic;
+        Object.assign(topic, values);
         toast('Saved ' + name + '.');
       } else {
-        state.topics.push(Object.assign({
+        topic = Object.assign({
           id: U.uid('top'),
-          review: Object.assign({}, M.DEFAULT_REVIEW, { gaps: M.DEFAULT_REVIEW.gaps.slice() }),
           lastStudiedOn: null,
           archived: false,
           createdAt: new Date().toISOString(),
           legacy: null
-        }, values));
+        }, values);
+        state.topics.push(topic);
         toast('Added ' + name + '.');
+      }
+      let reviewNote = '';
+      if (review.enabled) {
+        const pending = M.ensureTopicReview(state, topic.id, { now: new Date() });
+        if (pending) reviewNote = ' Next review due ' + U.formatDate(pending.due, { day: 'numeric', month: 'short' }) + '.';
+      } else {
+        M.removePendingReviews(state, topic.id);
+        if (state.plan && Array.isArray(state.plan.sessions)) {
+          state.plan.sessions = state.plan.sessions.filter(session => !(session && session.topicId === topic.id && session.kind === 'review' && session.status === 'planned'));
+        }
       }
       save();
       closeDialog('topic-dialog');
       renderAll();
+      if (reviewNote) toast((ui.editingTopic ? 'Saved ' : 'Added ') + name + '.' + reviewNote, 5200);
       return;
     }
 
@@ -8485,7 +10502,8 @@ html.intro-active { overflow: hidden; }
         maxSession: Math.round(Number($('maxSession').value)),
         breakMinutes: Math.round(Number($('breakMinutes').value)),
         weekdayTarget: Math.round(Number($('weekdayTarget').value)),
-        weekendTarget: Math.round(Number($('weekendTarget').value))
+        weekendTarget: Math.round(Number($('weekendTarget').value)),
+        horizonDays: $('horizonDays').value === '30' ? 30 : 14
       };
       const error = $('study-error');
       error.textContent = '';
@@ -8526,6 +10544,13 @@ html.intro-active { overflow: hidden; }
     } else if (event.target.id === 'log-topic') {
       const topic = state.topics.find(t => t.id === event.target.value);
       if (topic) setLogConfidence(topic.confidence);
+    } else if (event.target.id === 'move-date') {
+      const ctx = ui.moveContext;
+      fillMoveStart(ctx ? ctx.options.session.start : null);
+    } else if (event.target.id === 'move-start') {
+      updateMovePreview();
+    } else if (event.target.id === 'topic-review-enabled') {
+      syncReviewFields();
     }
   }
 
