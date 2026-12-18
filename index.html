@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nB0tPrFAeTazdVNMwcVaG8zWFZ4sY6A1DG+oF0I3BZ8=' 'sha256-q6qMYPQ9hvIG8q5zRSdXYK33ZYnFh0yNvz9sT3IMr3g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://rdoiegxlnuloyluzaiov.supabase.co wss://rdoiegxlnuloyluzaiov.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nB0tPrFAeTazdVNMwcVaG8zWFZ4sY6A1DG+oF0I3BZ8=' 'sha256-j1OizIghBGaZqQbBX2ERwdRZEypOZCmn7Dw78Vzg/Tw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://rdoiegxlnuloyluzaiov.supabase.co wss://rdoiegxlnuloyluzaiov.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; media-src 'none'; worker-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="An A-level revision tracker for topics, confidence, exams and study time.">
 <meta name="theme-color" id="theme-color" content="#f2f5fa">
@@ -8578,10 +8578,14 @@ body.is-dragging-session * { cursor: grabbing !important; }
 
   function handleRealtimeChange(data, gen) {
     if (gen !== generation || !data) return;
+    // Supabase Realtime sends { table, type, record, old_record, columns }.
+    // The app's mock tests also use the short { table, eventType, new, old } shape.
     const table = data.table || data.table_name;
-    const type = String(data.eventType || data.type || '').toUpperCase();
-    const row = data.new && typeof data.new === 'object' ? data.new : {};
-    const old = data.old && typeof data.old === 'object' ? data.old : {};
+    const type = String(data.eventType || data.type || data.event || '').toUpperCase();
+    const row = data.new && typeof data.new === 'object' ? data.new
+      : (data.record && typeof data.record === 'object' ? data.record : {});
+    const old = data.old && typeof data.old === 'object' ? data.old
+      : (data.old_record && typeof data.old_record === 'object' ? data.old_record : {});
 
     if (table === 'messages') {
       if (type === 'INSERT' || type === 'UPDATE') {
